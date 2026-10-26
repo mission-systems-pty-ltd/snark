@@ -256,7 +256,7 @@ usage: view-points [<options>] [<filenames>]"
         "\n                                                            (see keys section above)"
         "\n        --camera-transitions-size=<n>;default=25; number of intermediate camera transition points"
         "\n        --fov=<fov>: set camera field of view in degrees"
-        "\n        --orthographic: use orthographic projection instead of perspective"
+        "\n        --orthographic,--ortho: use orthographic projection instead of perspective"
         "\n"
         "\ngrab screen options and controls"
         "\n    grab an individual screenshot: press p key; the screenshot will be saved in <current-time>.png, e.g: 20220101T012345.012345.png"
@@ -808,12 +808,12 @@ int main( int argc, char** argv )
         if( options.exists( "--version" ) ) { version(); exit( 0 ); }
         if( !options.exists( "--window-wayland,--wayland" ) ) { snark::wayland::use_permissive_window_management(); }
         comma::csv::options csv_options( argc, argv, "", false );
-        std::vector< std::string > properties = options.unnamed( "--full-screen,--maximize,--z-is-up,--orthographic,--flush,--no-stdin,--output-camera-config,--output-camera,--output-camera-position,--pass-through,--pass,--exit-on-end-of-input,--fill,--hide-file-panel,--hide-file-panel-fields,--hide-fields,--window-wayland,--wayland", "-[^;].*" );
+        std::vector< std::string > properties = options.unnamed( "--full-screen,--maximize,--z-is-up,--orthographic,--ortho,--flush,--no-stdin,--output-camera-config,--output-camera,--output-camera-position,--pass-through,--pass,--exit-on-end-of-input,--fill,--hide-file-panel,--hide-file-panel-fields,--hide-fields,--window-wayland,--wayland", "-[^;].*" );
         snark::graphics::view::color_t  background_color( QColor( QString( options.value< std::string >( "--background-colour,--background-color", "#000000" ).c_str() ) ) );
         boost::optional< comma::csv::options > camera_csv;
         boost::optional< Eigen::Vector3d > camera_position;
         boost::optional< Eigen::Vector3d > camera_orientation;
-        snark::graphics::view::qopengl::viewer::camera::options camera_options( options.exists( "--orthographic" ), options.value< double >( "--fov", 45.0 ), options.exists( "--z-is-up" ), options.value( "--camera-transitions-duration", 0.5 ), options.value( "--camera-transitions-size", 0 ) );
+        snark::graphics::view::qopengl::viewer::camera::options camera_options( options.exists( "--orthographic,--ortho" ), options.value< double >( "--fov", 45.0 ), options.exists( "--z-is-up" ), options.value( "--camera-transitions-duration", 0.5 ), options.value( "--camera-transitions-size", 0 ) );
         if( options.exists( "--camera" ) ) { camera_options = comma::name_value::parser( ';', '=' ).get( options.value< std::string >( "--camera" ), camera_options ); }
         bool camera_position_from_stdin = false;
         QApplication application( argc, argv );
