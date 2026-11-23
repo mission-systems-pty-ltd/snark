@@ -1,0 +1,336 @@
+<!doctype html>
+<!--
+    bespoke frontend for the examples/basic backend (snark-webframes --config=../basic/backend.json)
+
+    - one self-contained file: no php, no apache, no libraries, no build step
+    - works on phones, tablets, and desktops
+    - backend url: http://<this page's host>:7000 by default; override with ?backend=http://host:port
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basic bespoke example</title>
+<style>
+:root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2125; --muted: #626f7a; --border: #dfe3e8;
+    --accent: #2563eb; --accent-text: #ffffff; --ok: #16a34a; --bad: #dc2626; --warn: #d97706;
+    --series-a: #2563eb; --series-b: #e8590c; --grid: #e6e9ed; --failed: #c62828;
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #111418; --card: #1b1f24; --text: #e6e9ed; --muted: #95a1ad; --border: #2c333a;
+        --accent: #3b82f6; --ok: #22c55e; --bad: #f05252; --warn: #f59e0b;
+        --series-a: #60a5fa; --series-b: #fb923c; --grid: #2a3037; --failed: #991b1b;
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
+header {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+}
+header h1 { margin: 0; font-size: 18px; }
+.status { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.warn { background: var(--warn); }
+main { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 16px; max-width: 1100px; margin: 0 auto; }
+@media (min-width: 800px) { main { grid-template-columns: 1fr 1fr; } }
+section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+section .content { background: var(--card); border-radius: 8px; padding: 8px; margin: 0 -8px; } /* data display; greyed out when its feed fails */
+section.failed { background: var(--failed); border-color: var(--failed); color: #fff; } /* feed failed or stale: red widget */
+section.failed .content { filter: grayscale(1) contrast(.45) brightness(1.05); }
+section.failed .foot, section.failed .hint { color: #fff; }
+.hint { font-size: 13px; font-weight: 400; color: var(--muted); }
+section h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+label.field { display: grid; grid-template-columns: 5em 1fr; align-items: center; gap: 12px; margin-bottom: 12px; }
+input[type=text], input[type=number], select {
+    width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+}
+.switch { position: relative; width: 52px; height: 30px; justify-self: start; }
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.switch span { position: absolute; inset: 0; border-radius: 15px; background: var(--border); transition: background .15s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(22px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.buttons { display: flex; gap: 8px; }
+button {
+    min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer;
+    color: var(--text); background: var(--bg); border: 1px solid var(--border);
+}
+button.primary { color: var(--accent-text); background: var(--accent); border-color: var(--accent); flex: 1; }
+button:disabled { opacity: .5; cursor: default; }
+.log { margin: 0; padding: 0; list-style: none; max-height: 260px; overflow-y: auto; }
+.log li { padding: 8px 0; border-top: 1px solid var(--border); font: 14px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+.log .meta { color: var(--muted); font: 12px system-ui, sans-serif; display: block; margin-bottom: 2px; }
+.log .error { color: var(--bad); }
+.readings { display: flex; gap: 24px; margin-bottom: 8px; }
+.reading { display: flex; flex-direction: column; }
+.reading .name { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.reading .name::before { content: ""; width: 12px; height: 3px; border-radius: 2px; background: var(--c); }
+.reading .value { font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.reading .value small { font-size: 16px; color: var(--muted); font-weight: 400; margin-left: 2px; }
+.chart { width: 100%; height: 220px; display: block; }
+.controls { display: flex; gap: 8px; align-items: center; }
+.controls select { width: auto; min-height: 36px; padding: 4px 8px; }
+.controls button { min-height: 36px; padding: 4px 12px; }
+.foot { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.foot.error { color: var(--bad); }
+.empty { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Basic example</h1>
+    <div class="status" title="backend connection"><span class="dot" id="status-dot"></span><span id="status-text">connecting…</span></div>
+</header>
+
+<main>
+    <section id="cat-widget" data-name="command">
+        <h2>Command <span class="hint">/cat</span></h2>
+        <form id="cat-form" autocomplete="off">
+            <label class="field">hello <input type="text" name="hello" value="world"></label>
+            <label class="field">n <input type="number" name="n" value="234" inputmode="numeric"></label>
+            <label class="field">flag <span class="switch"><input type="checkbox" name="flag" checked><span></span></span></label>
+            <div class="buttons">
+                <button type="submit" class="primary" id="cat-send">Send</button>
+                <button type="reset">Reset</button>
+            </div>
+        </form>
+        <div class="content" style="margin-top: 16px">
+            <ul class="log" id="cat-log"></ul>
+            <div class="empty" id="cat-empty">Replies from the backend will show here.</div>
+        </div>
+    </section>
+
+    <section id="graph-widget" data-name="graph">
+        <h2>Graph
+            <span class="controls">
+                <select id="graph-interval" aria-label="refresh interval">
+                    <option value="500">0.5 s</option>
+                    <option value="1000" selected>1 s</option>
+                    <option value="2000">2 s</option>
+                    <option value="5000">5 s</option>
+                </select>
+                <button id="graph-toggle" aria-pressed="true">Pause</button>
+            </span>
+        </h2>
+        <div class="content">
+        <div class="readings">
+            <div class="reading" style="--c: var(--series-a)"><span class="name">x</span><span class="value"><span id="value-x">–</span><small>%</small></span></div>
+            <div class="reading" style="--c: var(--series-b)"><span class="name">y</span><span class="value"><span id="value-y">–</span><small>%</small></span></div>
+        </div>
+        <canvas class="chart" id="graph-chart" role="img" aria-label="x and y over time"></canvas>
+        </div>
+        <div class="foot" id="graph-foot">waiting for data…</div>
+    </section>
+</main>
+
+<script>
+"use strict";
+
+// ---------- backend ----------
+
+const backend = new URLSearchParams( location.search ).get( 'backend' )
+             || `http://${ location.hostname || 'localhost' }:7000`;
+
+async function request( path, query = {} ) // GET backend/path?query; returns response text
+{
+    const url = `${ backend }/${ path }?${ new URLSearchParams( query ) }`;
+    let response;
+    try { response = await fetch( url, { cache: 'no-store', signal: AbortSignal.timeout( 5000 ) } ); }
+    catch( e ) { throw new Error( `cannot reach ${ backend }` ); }
+    const text = await response.text();
+    if( !response.ok ) { throw new Error( `${ path }: ${ response.status } ${ response.statusText }` ); }
+    return text;
+}
+
+let any_success = false;
+
+function set_widget_state( widget, ok ) // ok: true, false (red widget, greyed content), or null (no expectation, e.g. paused)
+{
+    widget.classList.toggle( 'failed', ok === false );
+    if( ok ) { any_success = true; }
+    const failing = [ ...document.querySelectorAll( 'section.failed' ) ].map( w => w.dataset.name );
+    const [ state, text ] = failing.length > 0 ? [ 'bad', failing.join( ', ' ) + ( failing.length > 1 ? ': feeds down' : ': feed down' ) ]
+                          : any_success ? [ 'ok', 'all feeds ok' ]
+                          : [ '', 'connecting…' ];
+    document.getElementById( 'status-dot' ).className = 'dot ' + state;
+    document.getElementById( 'status-text' ).textContent = text;
+}
+
+const time_string = ( t = new Date() ) => t.toLocaleTimeString( [], { hour12: false } );
+
+// ---------- command form: /cat ----------
+
+const form = document.getElementById( 'cat-form' );
+const log = document.getElementById( 'cat-log' );
+const cat_widget = document.getElementById( 'cat-widget' );
+const max_log_entries = 20;
+
+form.addEventListener( 'submit', async ( event ) =>
+{
+    event.preventDefault();
+    const query = {
+        hello: form.hello.value,
+        n: form.n.value,
+        flag: form.flag.checked ? 'true' : 'false'
+    };
+    const send = document.getElementById( 'cat-send' );
+    send.disabled = true;
+    const start = performance.now();
+    try
+    {
+        const reply = await request( 'cat', query );
+        set_widget_state( cat_widget, true );
+        add_log_entry( `${ time_string() } · ${ Math.round( performance.now() - start ) } ms`, reply.trim() || '(empty reply)' );
+    }
+    catch( e ) { set_widget_state( cat_widget, false ); add_log_entry( time_string(), e.message, true ); }
+    finally { send.disabled = false; }
+} );
+
+function add_log_entry( meta, text, is_error = false )
+{
+    const li = document.createElement( 'li' );
+    const m = document.createElement( 'span' );
+    m.className = 'meta';
+    m.textContent = meta;
+    const body = document.createElement( 'span' );
+    body.style.whiteSpace = 'pre-wrap';
+    if( is_error ) { body.className = 'error'; }
+    body.textContent = text;
+    li.append( m, body );
+    log.prepend( li );
+    while( log.children.length > max_log_entries ) { log.lastChild.remove(); }
+    document.getElementById( 'cat-empty' ).hidden = true;
+}
+
+// ---------- live graph: /graph ----------
+
+const max_samples = 120;
+const samples = []; // { t, x, y }
+let running = true;
+let interval = 1000;
+let timer = null;
+let in_flight = false;
+let last_update = null;
+let last_error = null;
+let started = Date.now(); // when polling was last (re)started
+const graph_widget = document.getElementById( 'graph-widget' );
+const stale_after = () => Math.max( 3 * interval, 3000 ); // ms without a successful update before the feed counts as failed
+
+async function poll()
+{
+    timer = null;
+    if( !running || document.hidden || in_flight ) { return; }
+    in_flight = true;
+    try
+    {
+        const reply = ( await request( 'graph' ) ).trim();
+        if( !reply ) { throw new Error( 'empty reply from /graph' ); }
+        const lines = reply.split( '\n' );
+        const [ x, y ] = lines[ lines.length - 1 ].split( ',' ).map( Number );
+        if( !Number.isFinite( x ) || !Number.isFinite( y ) ) { throw new Error( `unexpected reply: "${ lines.join( ' ' ) }"` ); }
+        samples.push( { t: Date.now(), x, y } );
+        if( samples.length > max_samples ) { samples.shift(); }
+        last_update = Date.now();
+        last_error = null;
+        document.getElementById( 'value-x' ).textContent = x;
+        document.getElementById( 'value-y' ).textContent = y;
+        draw();
+    }
+    catch( e ) { last_error = e.message; }
+    finally { in_flight = false; update_foot(); schedule(); }
+}
+
+function schedule()
+{
+    clearTimeout( timer );
+    timer = running && !document.hidden ? setTimeout( poll, interval ) : null;
+}
+
+document.getElementById( 'graph-toggle' ).addEventListener( 'click', ( event ) =>
+{
+    running = !running;
+    event.target.textContent = running ? 'Pause' : 'Resume';
+    event.target.setAttribute( 'aria-pressed', running );
+    if( running ) { started = Date.now(); poll(); } else { schedule(); }
+    update_foot();
+} );
+
+document.getElementById( 'graph-interval' ).addEventListener( 'change', ( event ) => { interval = Number( event.target.value ); schedule(); } );
+document.addEventListener( 'visibilitychange', () => { if( document.hidden ) { schedule(); } else { started = Date.now(); poll(); } } ); // don't poll from a hidden tab or a locked phone
+
+function update_foot()
+{
+    const since = Date.now() - Math.max( last_update || 0, started );
+    set_widget_state( graph_widget, running ? !last_error && since <= stale_after() : null );
+    const foot = document.getElementById( 'graph-foot' );
+    foot.classList.toggle( 'error', !!last_error );
+    if( last_error ) { foot.textContent = last_error; return; }
+    if( !last_update ) { foot.textContent = running ? 'waiting for data…' : 'paused'; return; }
+    const age = Math.round( ( Date.now() - last_update ) / 1000 );
+    foot.textContent = ( running ? '' : 'paused · ' ) + `updated ${ age < 1 ? 'just now' : age + ' s ago' } · ${ samples.length } samples`;
+}
+setInterval( update_foot, 1000 );
+
+const canvas = document.getElementById( 'graph-chart' );
+new ResizeObserver( draw ).observe( canvas );
+
+function draw()
+{
+    const ratio = window.devicePixelRatio || 1;
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if( canvas.width !== Math.round( width * ratio ) || canvas.height !== Math.round( height * ratio ) )
+    {
+        canvas.width = Math.round( width * ratio );
+        canvas.height = Math.round( height * ratio );
+    }
+    const ctx = canvas.getContext( '2d' );
+    ctx.setTransform( ratio, 0, 0, ratio, 0, 0 );
+    ctx.clearRect( 0, 0, width, height );
+    const css = getComputedStyle( document.documentElement );
+    const colour = ( name ) => css.getPropertyValue( name ).trim();
+
+    const values = samples.flatMap( s => [ s.x, s.y ] );
+    const lo = Math.min( 0, ...values ), hi = Math.max( 100, ...values ); // nominal range 0..100%, grows if data goes outside it
+    const left = 40, right = 8, top = 8, bottom = 8;
+    const plot_width = width - left - right, plot_height = height - top - bottom;
+    const to_y = ( v ) => top + plot_height * ( 1 - ( v - lo ) / ( hi - lo ) );
+    const to_x = ( i ) => left + plot_width * ( max_samples > 1 ? ( i + max_samples - samples.length ) / ( max_samples - 1 ) : 0 );
+
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 1;
+    const step = ( hi - lo ) > 200 ? 100 : 25;
+    for( let v = Math.ceil( lo / step ) * step; v <= hi; v += step )
+    {
+        ctx.strokeStyle = colour( '--grid' );
+        ctx.beginPath(); ctx.moveTo( left, Math.round( to_y( v ) ) + .5 ); ctx.lineTo( width - right, Math.round( to_y( v ) ) + .5 ); ctx.stroke();
+        ctx.fillStyle = colour( '--muted' );
+        ctx.fillText( v + '%', left - 6, to_y( v ) );
+    }
+
+    for( const [ key, name ] of [ [ 'x', '--series-a' ], [ 'y', '--series-b' ] ] )
+    {
+        if( samples.length === 0 ) { break; }
+        ctx.strokeStyle = ctx.fillStyle = colour( name );
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        samples.forEach( ( s, i ) => i === 0 ? ctx.moveTo( to_x( i ), to_y( s[ key ] ) ) : ctx.lineTo( to_x( i ), to_y( s[ key ] ) ) );
+        ctx.stroke();
+        const last = samples.length - 1;
+        ctx.beginPath(); ctx.arc( to_x( last ), to_y( samples[ last ][ key ] ), 4, 0, 2 * Math.PI ); ctx.fill();
+    }
+}
+
+poll();
+</script>
+</body>
+</html>

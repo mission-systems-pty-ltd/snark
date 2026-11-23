@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# bespoke frontend (index.html) for the examples/basic backend
+#
+# no apache, no php: index.html is served by python's built-in web server
+#
+# usage: ./run [--no-browser]
+#
+# on a phone or tablet on the same network, open the "other devices" url printed below
+
+function die() { echo "$( basename $0 ): $*" >&2; exit 1; }
+
+cd "$( dirname "$0" )" || die "cannot cd to $( dirname "$0" )"
+web_port=8000
+backend_port=7000
+for port in $web_port $backend_port; do
+    ss -ltn | grep -q ":$port\b" && die "port $port already in use (is another example still running?)"
+done
+echo 0,80 > count.csv
+repo=$( cd ../../../.. && pwd ) # serve only the snark repo, mounted at /snark, so that url path mirrors repo path
+root=$( mktemp -d ) || die "failed to create temporary directory"
+ln -s "$repo" "$root/snark" || die "failed to link $repo to $root/snark"
+python3 -m http.server $web_port --bind 0.0.0.0 --directory "$root" >/dev/null 2>&1 &
+web_pid=$!
+trap "kill $web_pid 2>/dev/null; rm -f '$root/snark'; rmdir '$root'" EXIT
+path=/snark/web/feeds/examples/bespoke/
+echo "$( basename $0 ): frontend: http://localhost:$web_port$path" >&2
+echo "$( basename $0 ): other devices: http://$( hostname -I | cut -d' ' -f1 ):$web_port$path" >&2
+[[ "$1" == "--no-browser" ]] || firefox http://localhost:$web_port$path &
+snark-webframes --config=../basic/backend.json --port=$backend_port --timeout=15 --verbose
