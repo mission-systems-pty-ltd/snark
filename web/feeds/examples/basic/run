@@ -1,6 +1,23 @@
 #!/bin/bash
 
+function say() { echo "$0: $*" >&2; }
+function die() { say "$@"; exit 1; }
+
+say "checking installation..."
+dpkg -s apache2 >/dev/null 2>&1 || die "apache2 not installed; run: sudo apt install apache2"
+dpkg -s libapache2-mod-php >/dev/null 2>&1 || die "mod-php not installed; run: sudo apt install libapache2-mod-php"
+ls /etc/apache2/mods-enabled/php*.load >/dev/null 2>&1 || die "mod-php not enabled; run: sudo a2enmod php* && sudo systemctl restart apache2"
+systemctl is-active --quiet apache2 || die "apache2 not running; run: sudo systemctl start apache2"
+curl -s -m 3 http://localhost/feeds/index.php | grep -q '<?php' && die "apache2 serves php as plain text; try: sudo systemctl restart apache2"
+
+say "installing frontend configuration..."
 sudo cp frontend.json /var/www/html/feeds/config/snark.web.feeds.examples.basic.frontend.json
+
+say "running frontend in firefox..."
 firefox http://localhost/feeds/?config=config/snark.web.feeds.examples.basic.frontend.json &
+
+say "running backend..."
 echo 0,80 > count.csv
 snark-webframes --config=backend.json --port=7000 --timeout=15 --verbose
+
+say "done"
