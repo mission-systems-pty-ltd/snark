@@ -27,4 +27,4 @@ path=/snark/web/feeds/examples/bespoke/
 echo "$( basename $0 ): frontend: http://localhost:$web_port$path" >&2
 echo "$( basename $0 ): other devices: http://$( hostname -I | cut -d' ' -f1 ):$web_port$path" >&2
 [[ "$1" == "--no-browser" ]] || firefox http://localhost:$web_port$path &
-snark-webframes --config=../basic/backend.json --port=$backend_port --timeout=15 --verbose
+snark-webframes --config=backend.json --port=$backend_port --timeout=15 --verbose
