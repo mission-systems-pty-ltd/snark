@@ -3,6 +3,7 @@
 import argparse
 import os
 import sys
+import time
 from signal import signal, SIGPIPE, SIG_DFL
 
 import rclpy
@@ -26,7 +27,7 @@ def verbose( msg: str ):
     if VERBOSE: say( msg )
 
 def die( msg: str ):
-    say( str )
+    say( msg )
     sys.exit( 1 )
 
 
@@ -102,25 +103,23 @@ class rostopic_subscriber( Node ):
         self.args = args
         self.handler = None
 
-        # determine the message type for the topic
-        topic_names_and_types = self.get_topic_names_and_types()
-        msg_type_str = None
-        for name, types in topic_names_and_types:
-            if name == args.topic:
-                msg_type_str = types[0]
-                break
-
-        if msg_type_str is None:
-            die( f"topic '{args.topic}' is not found" )
-
+        msg_type_str = self._discover_type( args.topic, args.discovery_timeout )
         self._msg_class = get_message( msg_type_str )
-
-        # create a dummy instance to initialise the handler
-        self.handler = message_handler( self._msg_class(), args )
         self.subscription = self.create_subscription( self._msg_class, args.topic, self.callback, 10 )
 
     def callback( self, msg ):
+        if self.handler is None: self.handler = message_handler( msg, self.args ) # from first message, not dummy instance, since string lengths taken from message
         self.handler.write( msg )
+
+    def _discover_type( self, topic, timeout ):
+        """Poll ROS graph until topic appears: discovery is asynchronous, graph is empty right after node creation"""
+        deadline = None if timeout <= 0 else time.monotonic() + timeout
+        verbose( f"discovering type of topic '{topic}'..." )
+        while True:
+            for name, types in self.get_topic_names_and_types():
+                if name == topic: verbose( f"topic '{topic}' has type '{types[0]}'" ); return types[0]
+            if deadline is not None and time.monotonic() > deadline: die( f"topic '{topic}' is not found after {timeout} seconds of discovery" )
+            time.sleep( 0.1 )
 
 
 def get_bag_topics_and_types( reader ):
@@ -169,6 +168,7 @@ def read_bag( bagfile, topic ):
 def main():
     parser = argparse.ArgumentParser(description=help_description, epilog=help_examples, formatter_class=argparse.RawDescriptionHelpFormatter, conflict_handler='resolve')
     parser.add_argument('--bag', help='Input bag file', type=str, nargs='*')
+    parser.add_argument('--discovery-timeout', default=3, help='Seconds to wait for topic to appear in ROS graph; <=0: wait forever; default: %(default)s', type=float)
     parser.add_argument('--flush', help='Flush stdout after each message', action='store_true')
     parser.add_argument('--index-output-fields', '--index-fields', '--index', help='Output array fields with indices, e.g., output "array[0],array[1],array[2]", not "array"', action='store_true')
     parser.add_argument('--node-name', '--node', default='ros2_to_csv_listener', help='Node name', type=str)
@@ -186,11 +186,8 @@ def main():
 
     global VERBOSE
     VERBOSE = args.verbose
-
     if args.bag is None:
-        if args.topic is None:
-            die( "please specify --topic" )
-
+        if args.topic is None: die( "please specify --topic" )
         verbose( f"listening to topic '{args.topic}'..." )
         rclpy.init()
         node = rostopic_subscriber( args )
