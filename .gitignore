@@ -17,6 +17,7 @@ compile_commands.json
 .vscode/launch.json
 .vscode/settings.json
 
+__pycache__
 python/build
 python/snark.egg-info
 *.pyc
