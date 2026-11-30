@@ -20,6 +20,8 @@ The name: each widget *cats* a source to the page, as in `csv-cat`, `cv-cat`, `i
 
 ## try it
 
+Tutorial: [getting started](tutorials/getting_started.md). Or run an example:
+
     examples/run text
     examples/run forms 8080
 
@@ -50,6 +52,11 @@ Each subdirectory with file `expected` is a suite, run by `comma-test-run`:
 - `behaviour`: config, page, polling, commands, settings, examples (also with the actual `snark-webframes`), lost connection etc: mostly differences from the old frontend
 - `feeds`: feed types
 - `layouts`: drag and drop, saved layouts
+- `tutorials`: runs the snippets of `tutorials/*.md` with the actual `snark-webframes`, `io-publish`, and `websocketd`, as a reader would, except that ports are its own and the map needs no internet.
+  Screenshots are not compared; if the page looks different, retake them: `tutorials/record` (all, about 8 minutes) or e.g. `tutorials/record lost phone`.
+  Language of a snippet matters: in section `getting started`, `bash` is run as it is; `json` is feeds to add to `backend.json` (if there is `command`) or `frontend.json`; `plaintext`: terminal commands and illustrations.
+  In section `widgets`, each `json` is shown on the page, with `plaintext` as the reply of the backend; documented defaults are compared with the code; options that are not documented fail the test.
+  The page is in gitlab flavoured markdown and has to work in gitlab wiki: e.g. no relative links to files of the project, no empty table cells, no html; table of contents is written by hand, and tested.
 - `compatibility`: scenarios (`cases.py`) replayed on cats, compared with `expected.json`, **recorded from the old frontend** by `./record`.
   Requests are compared exactly (except for the timestamp), as are content, fields, buttons, and alerts. Do not edit `expected.json` by hand.
   `cases.suite()` defines in which suite a scenario is tested; `compatibility/defaults` checks that none is missed.
@@ -138,7 +145,7 @@ Bugs fixed in feed types:
 
 ### lost connection
 
-- `keep last values when connection is lost` (settings, on by default): the feed keeps showing what was seen last, dimmed, with dashed red border and, instead of the usual time, `connection lost; last seen 5 s ago`, i.e. the age of the *values*. If off, the feed is cleared.
+- `keep last values when connection is lost` (settings, on by default): the feed keeps showing what was seen last, dimmed, with dashed border (red; white, if there is an alert, since the panel is red) and, instead of the usual time, `connection lost; last seen 5 s ago`, i.e. the age of the *values*. If off, the feed is cleared.
 - Stale values must never look like live ones: the marks above cannot be switched off, and the alert is still raised.
 - Lost connection: no reply, timeout, or http status 502, 503, 504 (proxy without backend). Other errors, e.g. 500, mean that the backend is there and its command has failed; the feed is cleared as before.
 - Images: the browser does not tell why an image has not loaded, thus any failure is a lost connection.

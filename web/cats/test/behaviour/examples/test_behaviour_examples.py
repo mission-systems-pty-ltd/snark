@@ -61,3 +61,8 @@ def test_snark_webframes( browser, site, tmp_path ):
         assert browser.wait( output( 'cat' ) ).split( '\n' ) == [ 'web/feeds/command=go', 'hello=world', 'n=234', 'flag=true' ]
         click( browser, 'fail', 'submit' )
         assert browser.wait( f'{message( "fail" )}.includes( "error" ) && {message( "fail" )}' ) == 'error: oops'
+
+def test_map_example_precision( tmp_path ): # awk prints 6 digits by default: 100 metres
+    with webframes( root / 'examples/map' ) as port:
+        position = urllib.request.urlopen( f'http://localhost:{port}/tiles' ).read().decode().strip()
+        assert [ len( v.partition( '.' )[2] ) for v in position.split( ',' ) ] == [ 6, 6 ]

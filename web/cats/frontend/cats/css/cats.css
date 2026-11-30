@@ -40,6 +40,7 @@ main .panel.dragged { z-index: 1; opacity: .85; transition: none; box-shadow: 0 
 .dragging .head { cursor: grabbing; }
 .head .grip { cursor: inherit; touch-action: none; }
 .panel.lost { border-style: dashed; border-color: var(--bad); }
+.panel.alert.lost { border-color: #fff; }
 .panel.lost .output { opacity: .5; }
 .panel.lost:not(.alert) .time { color: var(--bad); }
 @media (prefers-reduced-motion) { main .panel { transition: none; } }
@@ -110,8 +111,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
 .graph-plot { display: flex; gap: 8px; padding: 10px 0; }
 .graph-labels { position: relative; flex: 0 0 auto; width: 48px; height: 222px; font-size: 13px; }
 .graph-label { position: absolute; right: 0; white-space: nowrap; }
-.graph-bars { display: flex; width: 300px; height: 222px; background: var(--border); gap: 1px; }
-.graph-column { position: relative; width: 4px; background: var(--panel); }
+.graph-bars { display: flex; flex: 0 1 auto; min-width: 0; width: 300px; height: 222px; background: var(--border); gap: 1px; }
+.graph-column { position: relative; flex: 0 1 4px; min-width: 0; background: var(--panel); }
 .graph-column:hover { opacity: .7; }
 .graph-bar, .graph-threshold { position: absolute; left: 0; width: 100%; }
 .graph-threshold { height: 1px; opacity: .6; }

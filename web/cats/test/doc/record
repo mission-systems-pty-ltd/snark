@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+'''take screenshots for tutorials/getting_started.md from the running tutorial; requires chrome, internet (map), and free ports 7000, 8080, 8888, 4567; takes about 8 minutes
+usage: record [<picture>...], e.g. record lost phone; default: all'''
+
+import base64, json, pathlib, shutil, socket, subprocess, sys, tempfile, time
+
+here = pathlib.Path( __file__ ).resolve().parent
+sys.path[:0] = [ str( here ), str( here.parent ) ]
+import driver, tutorial as t
+
+if any( a.startswith( '-' ) for a in sys.argv[1:] ): sys.exit( __doc__ )
+if t.missing() or not driver.find( 'chrome' ): sys.exit( f'record: please install: {", ".join( t.missing() ) or "chrome"}' )
+wanted = sys.argv[1:]
+for port in t.ports.values():
+    with socket.socket() as s:
+        if s.connect_ex( ( 'localhost', port ) ) == 0: sys.exit( f'record: port {port} is already in use' )
+panel = lambda f: f'document.querySelector( \'[data-feed="{f}"]\' )'
+volts = f'parseFloat( {panel( "battery" )}.querySelector( ".graph-text" ).textContent )'
+
+with tempfile.TemporaryDirectory() as work:
+    tutorial, browser = t.tutorial( 'getting_started.md', work, own_ports=False ), None
+    feeds = [ 'clock', 'temperature', 'messages', 'log', 'battery', 'motors', 'arm', 'camera', 'position', 'gps', 'video' ]
+
+    def show( *paths, width=1200, height=900, wait=2 ):
+        tutorial.configure( paths )
+        browser.open( tutorial.url )
+        browser.resize( width, height )
+        time.sleep( wait )
+
+    def click( path, caption ): browser.eval( f'( [ ...{panel( path )}.querySelectorAll( "button" ) ].find( b => b.textContent == "{caption}" ).click(), 1 )' )
+
+    def shoot( name, path=None, size=None, scale=1 ):
+        x, y, w, h = [ 0, 0, *size ] if size else browser.eval( f'( r => [ r.x - 8, r.y - 8, r.width + 16, r.height + 16 ] )( {panel( path )}.getBoundingClientRect() )' )
+        file = t.directory / 'images' / f'{name}.png'
+        file.write_bytes( base64.b64decode( browser.call( 'Page.captureScreenshot', { 'clip': { 'x': x, 'y': y, 'width': w, 'height': h, 'scale': scale } } )['data'] ) )
+        if shutil.which( 'optipng' ): subprocess.run( [ 'optipng', '-quiet', file ] )
+        print( f'record: {file}', file=sys.stderr )
+
+    def feed( path, wait=2, scale=1.5, then=lambda: None ):
+        show( path, wait=wait )
+        then()
+        shoot( path, path, scale=scale )
+
+    def start_log(): click( 'log', 'start' ); time.sleep( 5 )
+    def stop_log(): click( 'log', 'stop' ); time.sleep( 1 )
+    def log(): feed( 'log', then=start_log ); stop_log()
+    def move_arm(): click( 'arm', 'move' ); time.sleep( 1 )
+    def low_and_high(): browser.wait( '( c => c.includes( "orange" ) && c.includes( "red" ) )( [ ...document.querySelectorAll( "td pre" ) ].map( p => p.style.color ) )', 200 )
+    def battery(): show( 'battery', wait=62 ); browser.wait( f'{volts} > 12.5', 60 ); shoot( 'battery', 'battery' )
+    def battery_alert(): show( 'battery', wait=62 ); browser.wait( f'{volts} < 10.9', 60 ); shoot( 'battery-alert', 'battery' )
+
+    def drag():
+        show( 'clock', 'messages', 'temperature', 'battery', 'motors', height=720, wait=12 )
+        x, y = browser.eval( f'( r => [ r.x + 10, r.y + r.height / 2 ] )( {panel( "temperature" )}.querySelector( "h2" ).getBoundingClientRect() )' )
+        browser.drag( [ ( x, y ), ( x + 60, y + 60 ), ( x + 120, y + 240 ) ], drop=False )
+        time.sleep( 0.5 )
+        shoot( 'drag', size=[ 1200, 720 ] )
+        browser.drop( ( x + 120, y + 240 ) )
+
+    def settings():
+        show( 'clock', 'messages', 'temperature', 'battery', 'motors', 'arm' )
+        browser.eval( '( document.getElementById( "menu-toggle" ).click(), 1 )' )
+        time.sleep( 0.5 )
+        shoot( 'settings', size=[ 1200, 900 ] )
+
+    def phone(): show( 'clock', 'battery', 'motors', width=390, height=800, wait=62 ); shoot( 'phone', size=[ 390, 800 ], scale=1.5 )
+
+    def lost():
+        show( 'clock', 'temperature', 'messages', 'battery', width=1300, height=690, wait=62 )
+        browser.wait( f'{volts} > 12.5', 60 )
+        tutorial.stop( tutorial.webframes )
+        time.sleep( 6 )
+        shoot( 'lost', size=[ 1300, 690 ] )
+        tutorial.start_webframes()
+
+    def dashboard():
+        show( *feeds, width=1720, height=1340, wait=3 )
+        move_arm()
+        start_log()
+        time.sleep( 57 )
+        browser.wait( f'{volts} > 12.5', 60 )
+        shoot( 'dashboard', size=[ 1720, 1300 ] )
+        stop_log()
+
+    def csv():
+        tutorial.configure( [], csv={ 'type': 'csv', 'csv': tutorial.feeds['motors']['csv'], 'url': f'http://localhost:{t.ports["webframes"]}/motors', 'refresh': { 'interval': 2 } } )
+        browser.open( tutorial.url )
+        browser.resize( 1200, 900 )
+        browser.wait( '( c => c.includes( "orange" ) && c.includes( "red" ) )( [ ...document.querySelectorAll( ".output span" ) ].map( p => p.style.color ) )', 200 )
+        shoot( 'csv', 'csv', scale=1.5 )
+
+    def overview(): # svg to png
+        svg = ( t.directory / 'images/overview.svg' ).read_text()
+        ( tutorial.work / 'site/overview.html' ).write_text( f'<!doctype html><meta charset="utf-8"><body style="margin:0;overflow:hidden">{svg}' )
+        browser.open( f'http://localhost:{t.ports["web"]}/overview.html' )
+        browser.resize( 960, 500 )
+        shoot( 'overview', size=[ 960, 500 ], scale=1.5 )
+
+    pictures = {
+        'overview': overview, 'csv': csv,
+        'clock': lambda: feed( 'clock' ),
+        'messages': lambda: feed( 'messages', wait=10 ),
+        'motors': lambda: feed( 'motors', then=low_and_high ),
+        'camera': lambda: feed( 'camera', scale=1 ),
+        'position': lambda: feed( 'position', wait=15, scale=1 ),
+        'gps': lambda: feed( 'gps', wait=12, scale=1 ),
+        'arm': lambda: feed( 'arm', then=move_arm ),
+        'log': log,
+        'temperature': lambda: feed( 'temperature' ),
+        'video': lambda: feed( 'video', scale=1 ),
+        'battery': battery, 'battery-alert': battery_alert, 'drag': drag, 'settings': settings, 'phone': phone, 'lost': lost, 'dashboard': dashboard }
+    unknown = set( wanted ) - set( pictures )
+    if unknown: sys.exit( f'record: unknown: {", ".join( unknown )}; expected: {", ".join( pictures )}' )
+    try:
+        tutorial.set_up()
+        tutorial.start()
+        browser = driver.start( 'chrome' )
+        for name in wanted or pictures: pictures[name]()
+    finally:
+        if browser: browser.close()
+        tutorial.close()

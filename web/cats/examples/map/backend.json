@@ -1,6 +1,6 @@
 {
     "tiles": {
-        "command": "date +%s | awk -v OFS=, '{ print 151.1937+0.001*cos($1/5),-33.8901+0.001*sin($1/5) }'"
+        "command": "date +%s | awk -v OFS=, -v OFMT=%.6f '{ print 151.1937+0.001*cos($1/5),-33.8901+0.001*sin($1/5) }'"
     },
     "image": {
         "command": "date +%s | awk -v OFS=, '{ print 200+100*cos($1/5),150+100*sin($1/5) }'"

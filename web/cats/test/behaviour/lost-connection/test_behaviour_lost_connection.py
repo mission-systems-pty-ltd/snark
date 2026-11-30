@@ -119,3 +119,16 @@ def test_aborted_config_is_requested_again( browser, site, backend, show ):
     browser.eval( abort_twice )
     browser.eval( '( () => { const s = document.getElementById( "config" ); s.value = "config/b.json"; s.dispatchEvent( new Event( "change" ) ); return 1; } )()' )
     browser.wait( f'{output( "other" )} == "ok"' )
+
+@pytest.mark.parametrize( 'theme', [ 'dark', 'light' ] )
+@pytest.mark.parametrize( 'has_alert', [ True, False ] )
+def test_dashed_border_is_visible( browser, backend, show, has_alert, theme ): # used to be red on red, if there was an alert
+    show( { 'f': text( refresh=fast, alert=has_alert ) } )
+    setting( browser, None, 'theme', theme )
+    browser.wait( f'{output( "f" )} == "ok"' )
+    backend.responses['f'] = drop
+    browser.wait( lost( 'f' ) )
+    style, border, background = browser.eval( f'( s => [ s.borderTopStyle, s.borderTopColor, s.backgroundColor ] )( getComputedStyle( {panel( "f" )} ) )' )
+    assert style == 'dashed'
+    r = lambda c: [ int( v ) for v in c[c.index( '(' ) + 1:-1].split( ',' )[:3] ]
+    assert sum( abs( a - b ) for a, b in zip( r( border ), r( background ) ) ) > 150
