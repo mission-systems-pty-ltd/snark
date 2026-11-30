@@ -1,0 +1,11 @@
+{
+    "pixels": {
+        "command": "date +%s | awk -v OFS=, '{ print 200+100*cos($1/5),150+100*sin($1/5) }'"
+    },
+    "extent": {
+        "command": "date +%s | awk -v OFS=, '{ print 0+1*cos($1/5),0+1*sin($1/5) }'"
+    },
+    "extent-array": {
+        "command": "date +%s | awk -v OFS=, '{ print 0+1*cos($1/5),0+1*sin($1/5) }'"
+    }
+}

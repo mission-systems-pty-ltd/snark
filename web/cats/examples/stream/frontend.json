@@ -1,0 +1,12 @@
+{
+    "host": "http://localhost:7000",
+    "websocket": "ws://localhost:8888/",
+    "feeds": {
+        "camera": {
+            "type": "stream",
+            "stream": {
+                "autoplay": true
+            }
+        }
+    }
+}

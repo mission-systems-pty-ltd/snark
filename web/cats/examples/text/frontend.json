@@ -1,0 +1,37 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "time": {
+            "type": "text",
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "last-5": {
+            "type": "text",
+            "text": {
+                "show_items": 5
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "style": {
+            "type": "text",
+            "style": "font-size:40px;color:yellow",
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "links": {
+            "type": "text",
+            "hint": "text output may contain html"
+        },
+        "failing": {
+            "type": "text"
+        }
+    }
+}

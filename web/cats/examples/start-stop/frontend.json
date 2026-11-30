@@ -1,0 +1,21 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "log": {
+            "type": "start_stop",
+            "form": {
+                "fields": {
+                    "path": "/tmp/example.log",
+                    "comment": ""
+                }
+            },
+            "refresh": {
+                "interval": 2,
+                "auto": true
+            }
+        },
+        "no-fields": {
+            "type": "start_stop"
+        }
+    }
+}

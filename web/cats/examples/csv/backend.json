@@ -1,0 +1,11 @@
+{
+    "csv": {
+        "command": "date +%Y%m%dT%H%M%S,%S | awk -F, -v OFS=, '{ print $1,$2%10,9-$2%10; print $1,5,5 }'"
+    },
+    "csv-table": {
+        "command": "date +%Y%m%dT%H%M%S,%S | awk -F, -v OFS=, '{ print $1,$2%10,9-$2%10; print $1,5,5 }'"
+    },
+    "csv-table-html": {
+        "command": "echo '0,snark,<a href=https://gitlab.com/orthographic/snark target=_blank>click here</a>'"
+    }
+}

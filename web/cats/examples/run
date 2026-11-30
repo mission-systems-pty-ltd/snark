@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# run an example: plain web server (python3) and snark-webframes, no installation required
+
+name=$( basename "$0" )
+function say() { echo "$name: $*" >&2; }
+function die() { say "$@"; exit 1; }
+
+here=$( cd "$( dirname "$0" )" && pwd )
+example=$1
+port=${2:-8080}
+
+[[ -n "$example" && "$example" != -* && -f "$here/$example/frontend.json" ]] || die "usage: $name <example> [<port>]; examples: $( cd "$here" && ls -d */ | tr -d / | xargs )"
+type -p snark-webframes >/dev/null || die "snark-webframes not found; please build and install snark with snark_build_web=ON"
+for p in $port 7000; do ss -ltnH "sport = :$p" | grep -q . && die "port $p is already in use"; done
+
+site=$( mktemp -d ) || die "failed to create temporary directory"
+pids=()
+trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$site"' EXIT
+ln -s "$here/../frontend/cats.html" "$here/../frontend/cats" "$site/" || die "failed to set up $site"
+mkdir "$site/config" "$site/examples"
+cp "$here/$example/frontend.json" "$site/config/$example.json"
+[[ ! -f "$here/$example/image.svg" ]] || sed 's/SECONDS//' "$here/$example/image.svg" > "$site/examples/image.svg"
+python3 -m http.server "$port" --bind 127.0.0.1 --directory "$site" >/dev/null 2>&1 & pids+=( $! )
+if [[ -x "$here/$example/frames" ]]; then
+    if type -p websocketd >/dev/null; then websocketd --port=8888 "$here/$example/frames" & pids+=( $! )
+    else say "websocketd not found, streams will not work; see http://websocketd.com"; fi
+fi
+say "open http://localhost:$port/cats.html?config=config/$example.json"
+say "press ctrl+c to stop"
+cd "$here/$example" && snark-webframes --config=backend.json --port=7000 --host=localhost --verbose

@@ -1,0 +1,11 @@
+{
+    "series": {
+        "command": "date +%S | awk -v OFS=, '{ print $1+0,60-$1 }'"
+    },
+    "thresholds": {
+        "command": "date +%S"
+    },
+    "negative": {
+        "command": "date +%S | awk '{ print $1-30 }'"
+    }
+}

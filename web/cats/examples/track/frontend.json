@@ -1,0 +1,44 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "pixels": {
+            "type": "track",
+            "track": {
+                "image": "examples/image.svg",
+                "trail": true,
+                "alpha_step": 0.01
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "extent": {
+            "type": "track",
+            "track": {
+                "image": "examples/image.svg",
+                "extent": "-2,-1.5,2,1.5"
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "extent-array": {
+            "type": "track",
+            "track": {
+                "image": "examples/image.svg",
+                "extent": [
+                    -2,
+                    -1.5,
+                    2,
+                    1.5
+                ]
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        }
+    }
+}

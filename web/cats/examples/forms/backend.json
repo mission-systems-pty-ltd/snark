@@ -1,0 +1,23 @@
+{
+    "default-buttons": {
+        "command": "cat"
+    },
+    "custom-buttons": {
+        "command": "cat"
+    },
+    "custom-label": {
+        "command": "cat"
+    },
+    "dropdown": {
+        "command": "cat"
+    },
+    "nested-fields": {
+        "command": "cat"
+    },
+    "no-buttons": {
+        "command": "cat"
+    },
+    "query": {
+        "command": "echo latitude=-33.89; echo longitude=151.19"
+    }
+}

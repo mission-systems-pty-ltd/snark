@@ -1,0 +1,19 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "robot/battery": {
+            "type": "text",
+            "refresh": {
+                "interval": 2,
+                "auto": true
+            }
+        },
+        "robot/arm/status": {
+            "type": "text",
+            "refresh": {
+                "interval": 2,
+                "auto": true
+            }
+        }
+    }
+}

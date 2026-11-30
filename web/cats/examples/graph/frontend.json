@@ -1,0 +1,66 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "series": {
+            "type": "graph",
+            "graph": {
+                "min": 0,
+                "max": 60,
+                "units": "s",
+                "series": [
+                    {
+                        "name": "x",
+                        "color": "#ff0000"
+                    },
+                    {
+                        "name": "y",
+                        "color": "#00ff00"
+                    }
+                ]
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "thresholds": {
+            "type": "graph",
+            "graph": {
+                "min": 0,
+                "max": 60,
+                "units": "s",
+                "thresholds": [
+                    {
+                        "value": 20,
+                        "color": "green"
+                    },
+                    {
+                        "value": 40,
+                        "color": "orange"
+                    },
+                    {
+                        "value": 60,
+                        "color": "red",
+                        "alert": true
+                    }
+                ]
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "negative": {
+            "type": "graph",
+            "graph": {
+                "min": -30,
+                "max": 30,
+                "units": ""
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        }
+    }
+}

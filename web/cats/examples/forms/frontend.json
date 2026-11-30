@@ -1,0 +1,110 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "default-buttons": {
+            "type": "text",
+            "form": {
+                "fields": {
+                    "text": "hello world",
+                    "number": 5,
+                    "checkbox": true
+                },
+                "buttons": {
+                    "show": true
+                }
+            }
+        },
+        "custom-buttons": {
+            "type": "text",
+            "form": {
+                "fields": {
+                    "speed": 1.5
+                },
+                "buttons": {
+                    "names": [
+                        "go",
+                        "pause",
+                        "stop"
+                    ]
+                }
+            }
+        },
+        "custom-label": {
+            "type": "text",
+            "ok_label": "send",
+            "form": {
+                "fields": {
+                    "message": ""
+                },
+                "buttons": {
+                    "show": true
+                }
+            }
+        },
+        "query": {
+            "type": "text",
+            "form": {
+                "fields": {
+                    "latitude": "",
+                    "longitude": ""
+                },
+                "buttons": {
+                    "show": [
+                        "ok",
+                        "query",
+                        "clear"
+                    ]
+                }
+            }
+        },
+        "dropdown": {
+            "type": "text",
+            "form": {
+                "fields": {
+                    "choice": [
+                        "option-a",
+                        "option-b",
+                        "option-c"
+                    ]
+                },
+                "dropdowns": [
+                    "choice"
+                ],
+                "buttons": {
+                    "show": true
+                }
+            }
+        },
+        "nested-fields": {
+            "type": "text",
+            "form": {
+                "fields": {
+                    "pose": {
+                        "x": 1,
+                        "y": 2
+                    },
+                    "list": [
+                        "a",
+                        "b"
+                    ]
+                },
+                "buttons": {
+                    "show": true
+                }
+            }
+        },
+        "no-buttons": {
+            "type": "text",
+            "form": {
+                "fields": {
+                    "pattern": "abc"
+                }
+            },
+            "refresh": {
+                "interval": 2,
+                "auto": true,
+                "allow_input": true
+            }
+        }
+    }
+}

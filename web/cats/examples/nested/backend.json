@@ -1,0 +1,12 @@
+{
+    "robot": {
+        "battery": {
+            "command": "date +%S"
+        },
+        "arm": {
+            "status": {
+                "command": "echo ok"
+            }
+        }
+    }
+}

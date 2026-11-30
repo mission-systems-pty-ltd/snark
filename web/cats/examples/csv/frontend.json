@@ -1,0 +1,38 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "csv": {
+            "type": "csv",
+            "csv": {
+                "fields": "t,x,y",
+                "min": ",2,",
+                "max": ",,8",
+                "threshold_alert": true
+            },
+            "refresh": {
+                "interval": 2,
+                "auto": true
+            }
+        },
+        "csv-table": {
+            "type": "csv-table",
+            "csv": {
+                "fields": "t,x,y",
+                "min": ",2,",
+                "max": ",,8",
+                "min_color": "green"
+            },
+            "refresh": {
+                "interval": 2,
+                "auto": true
+            }
+        },
+        "csv-table-html": {
+            "type": "csv-table",
+            "csv": {
+                "fields": "id,name,link",
+                "html": true
+            }
+        }
+    }
+}

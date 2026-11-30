@@ -1,0 +1,8 @@
+{
+    "log": {
+        "command": "./log"
+    },
+    "no-fields": {
+        "command": "./log"
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "image": {
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "grid": {
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            },
+            "grid": {
+                "x": {
+                    "min": -5,
+                    "max": 5
+                },
+                "y": {
+                    "min": -5,
+                    "max": 5
+                },
+                "labels": {
+                    "show": true
+                }
+            }
+        }
+    }
+}

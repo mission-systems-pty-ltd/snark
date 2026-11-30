@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# run in a subdirectory, e.g. by comma-test-run; pytest arguments can be passed on command line
+
+PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -v . "$@" 1>&2
+status=$?
+echo "pytest/status=$status"
+exit $status

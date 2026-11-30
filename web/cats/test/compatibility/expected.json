@@ -1,0 +1,8350 @@
+{
+ "cases": {
+  "arrays": [
+   {
+    "feeds": {
+     "a[0]/b": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     },
+     "a[1]/c": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     },
+     "a[1]/d": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/a[0]/b?_=TIME",
+     "/a[1]/c?_=TIME",
+     "/a[1]/d?_=TIME"
+    ]
+   }
+  ],
+  "buttons-show-false": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "clear": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        true
+       ],
+       [
+        "clear",
+        true
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "x",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "x",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=x&empty=&zero=0&x=1.5&some_field=5&a-field=x&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "csv-empty": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       [
+        "a,b"
+       ],
+       [
+        [
+         [
+          " ",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-failure": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       [
+        "a,b"
+       ],
+       [
+        [
+         [
+          " ",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-failure-threshold-no-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          " ",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-fields": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=a"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "b",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "b",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=b"
+    ]
+   }
+  ],
+  "csv-form": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       [],
+       []
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=1&x=1"
+    ]
+   }
+  ],
+  "csv-html": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1,bold",
+          "",
+          [
+           [
+            "B",
+            "",
+            "bold"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-html-limits": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1,bold",
+          "",
+          [
+           [
+            "SPAN",
+            "rgb(255, 165, 0)",
+            "1"
+           ],
+           [
+            "B",
+            "",
+            "bold"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-items": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1,2",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1,2",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ],
+        [
+         [
+          "1,2",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1,2",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ],
+        [
+         [
+          "1,2",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-items-0": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       []
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-limits": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "4,1,9\n3,2,8\n-1,x,1e1",
+          "pre",
+          [
+           [
+            "SPAN",
+            "rgb(255, 0, 0)",
+            "4"
+           ],
+           [
+            "SPAN",
+            "rgb(255, 165, 0)",
+            "1"
+           ],
+           [
+            "SPAN",
+            "rgb(255, 0, 0)",
+            "9"
+           ],
+           [
+            "SPAN",
+            "rgb(255, 0, 0)",
+            "1e1"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-limits-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "SPAN",
+            "rgb(255, 165, 0)",
+            "1"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-limits-alert-ignored": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "SPAN",
+            "rgb(255, 165, 0)",
+            "1"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-limits-colors": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1\n3",
+          "pre",
+          [
+           [
+            "SPAN",
+            "rgb(0, 0, 255)",
+            "1"
+           ],
+           [
+            "SPAN",
+            "rgb(0, 128, 0)",
+            "3"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-limits-no-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "2",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-limits-odd": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1,2,-1",
+          "pre",
+          [
+           [
+            "SPAN",
+            "rgb(255, 0, 0)",
+            "1"
+           ],
+           [
+            "SPAN",
+            "rgb(255, 0, 0)",
+            "2"
+           ],
+           [
+            "SPAN",
+            "rgb(255, 165, 0)",
+            "-1"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-no-html": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "a & b,c",
+          "pre",
+          [
+           [
+            "B",
+            "",
+            "b"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-plain": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1,2,3",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-ragged": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1\n2,3\n\n4,5,6",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-rows": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [
+        "a,b,c"
+       ],
+       [
+        [
+         [
+          "1,2,3\n4,x y,-6.5\n,,",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-empty": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       [
+        "a",
+        "b"
+       ],
+       [
+        [
+         [
+          " ",
+          "pre",
+          [],
+          false,
+          2
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-failure": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       [
+        "a",
+        "b"
+       ],
+       [
+        [
+         [
+          " ",
+          "pre",
+          [],
+          false,
+          2
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-fields": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "3",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-html": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "",
+          [],
+          true,
+          1
+         ],
+         [
+          "bold",
+          "",
+          [
+           [
+            "B",
+            "",
+            "bold"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-html-limits": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 165, 0)",
+            "1"
+           ]
+          ],
+          true,
+          1
+         ],
+         [
+          "bold",
+          "",
+          [
+           [
+            "B",
+            "",
+            "bold"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-items": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-items-0": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       []
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-limits": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "4",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 0, 0)",
+            "4"
+           ]
+          ],
+          true,
+          1
+         ],
+         [
+          "1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 165, 0)",
+            "1"
+           ]
+          ],
+          true,
+          1
+         ],
+         [
+          "9",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 0, 0)",
+            "9"
+           ]
+          ],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "3",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "8",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "-1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "x",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "1e1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 0, 0)",
+            "1e1"
+           ]
+          ],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-limits-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 165, 0)",
+            "1"
+           ]
+          ],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-limits-alert-ignored": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 165, 0)",
+            "1"
+           ]
+          ],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-limits-colors": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(0, 0, 255)",
+            "1"
+           ]
+          ],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "3",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(0, 128, 0)",
+            "3"
+           ]
+          ],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-limits-no-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-limits-odd": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 0, 0)",
+            "1"
+           ]
+          ],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 0, 0)",
+            "2"
+           ]
+          ],
+          true,
+          1
+         ],
+         [
+          "-1",
+          "pre",
+          [
+           [
+            "PRE",
+            "rgb(255, 165, 0)",
+            "-1"
+           ]
+          ],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-no-html": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "a & <b>b</b>",
+          "pre",
+          [],
+          false,
+          1
+         ],
+         [
+          "c",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-plain": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "3",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-ragged": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "3",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "4",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "5",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "6",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-rows": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          false,
+          1
+         ],
+         [
+          "3",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "4",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "x y",
+          "pre",
+          [],
+          false,
+          1
+         ],
+         [
+          "-6.5",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "",
+          "pre",
+          [],
+          true,
+          1
+         ],
+         [
+          "",
+          "pre",
+          [],
+          false,
+          1
+         ],
+         [
+          "",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-table-text": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "a b",
+          "pre",
+          [],
+          false,
+          1
+         ],
+         [
+          "c",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ],
+        [
+         [
+          "1",
+          "pre",
+          [],
+          false,
+          1
+         ],
+         [
+          "2",
+          "pre",
+          [],
+          true,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-text": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "a b,c\n1,2",
+          "pre",
+          [],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "csv-threshold-alert-with-alert-off": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       [],
+       [
+        [
+         [
+          "1",
+          "pre",
+          [
+           [
+            "SPAN",
+            "rgb(255, 165, 0)",
+            "1"
+           ]
+          ],
+          false,
+          1
+         ]
+        ]
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "dropdown": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "choice",
+        "select-one",
+        "option-a",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&choice=option-a"
+    ]
+   }
+  ],
+  "dropdown-auto": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "choice",
+        "select-one",
+        "x",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&choice=x"
+    ]
+   }
+  ],
+  "dropdown-changed": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "choice",
+        "select-one",
+        "option-a",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "choice",
+        "select-one",
+        "option-b",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "choice",
+        "select-one",
+        "option-b",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&choice=option-b&choice=option-b"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        true
+       ],
+       [
+        "clear",
+        true
+       ]
+      ],
+      "fields": [
+       [
+        "choice",
+        "select-one",
+        "option-a",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": []
+   }
+  ],
+  "dropdown-empty": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "choice",
+        "select-one",
+        "",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=1"
+    ]
+   }
+  ],
+  "dropdown-flattened": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "choice[0]",
+        "text",
+        "option-a",
+        false
+       ],
+       [
+        "choice[1]",
+        "text",
+        "option-b",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&choice%5B0%5D=option-a&choice%5B1%5D=option-b"
+    ]
+   }
+  ],
+  "dropdown-nested": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "a/choice",
+        "select-one",
+        "x",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&a%2Fchoice=x"
+    ]
+   }
+  ],
+  "empty-form": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "enter-after-clear": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ],
+       [
+        "y",
+        "text",
+        "b",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        true
+       ],
+       [
+        "clear",
+        true
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "",
+        false
+       ],
+       [
+        "y",
+        "text",
+        "",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        true
+       ],
+       [
+        "clear",
+        true
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "",
+        false
+       ],
+       [
+        "y",
+        "text",
+        "",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   }
+  ],
+  "enter-default-buttons": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ],
+       [
+        "y",
+        "text",
+        "b",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ],
+       [
+        "y",
+        "text",
+        "b",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=a&y=b&x=a&y=b"
+    ]
+   }
+  ],
+  "enter-listed-buttons": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "go",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ],
+       [
+        "y",
+        "text",
+        "b",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "go",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ],
+       [
+        "y",
+        "text",
+        "b",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=go&x=a&y=b&x=a&y=b"
+    ]
+   }
+  ],
+  "enter-no-buttons": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=a"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": []
+   }
+  ],
+  "fields": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "fields-auto-allow-input": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "fields-auto-readonly": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        true
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        true
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        true
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        true
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        true
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        true
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        true
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "fields-edited": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "a b&c=d/é+%",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "a b&c=d/é+%",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "a b&c=d/é+%",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "a b&c=d/é+%",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=a+b%26c%3Dd%2F%C3%A9%2B%25&off=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "fields-nested": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "a/b",
+        "number",
+        "1",
+        false
+       ],
+       [
+        "a/c/d",
+        "text",
+        "x",
+        false
+       ],
+       [
+        "list[0]",
+        "text",
+        "p",
+        false
+       ],
+       [
+        "list[1]",
+        "text",
+        "q",
+        false
+       ],
+       [
+        "list[2]/r",
+        "number",
+        "2",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&a%2Fb=1&a%2Fc%2Fd=x&list%5B0%5D=p&list%5B1%5D=q&list%5B2%5D%2Fr=2"
+    ]
+   }
+  ],
+  "fields-odd-names": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [
+       [
+        "2",
+        "text",
+        "two",
+        false
+       ],
+       [
+        "10",
+        "text",
+        "ten",
+        false
+       ],
+       [
+        "a b",
+        "number",
+        "1",
+        false
+       ],
+       [
+        "a&b",
+        "text",
+        "=",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&2=two&10=ten&a+b=1&a%26b=%3D"
+    ]
+   }
+  ],
+  "graph": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "5",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ]
+       ],
+       [
+        [
+         211,
+         222,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-both": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "-5 0 20",
+       [
+        [
+         "-10",
+         213
+        ],
+        [
+         "30",
+         -9
+        ]
+       ],
+       [
+        [
+         167,
+         194,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         167,
+         167,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         56,
+         167,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-empty": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       "n/a",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ]
+       ],
+       [],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-exceeded": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       "5",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ],
+        [
+         "4",
+         204
+        ]
+       ],
+       [
+        [
+         211,
+         222,
+         "rgb(217, 83, 79)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-exceeded-no-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "5",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ],
+        [
+         "4",
+         204
+        ]
+       ],
+       [
+        [
+         211,
+         222,
+         "rgb(217, 83, 79)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-failure": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       "n/a",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ]
+       ],
+       [],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-negative": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "-15",
+       [
+        [
+         "-10",
+         -9
+        ],
+        [
+         "-20",
+         213
+        ]
+       ],
+       [
+        [
+         0,
+         111,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-not-a-number": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "a 0.5",
+       [
+        [
+         "-1",
+         213
+        ],
+        [
+         "1",
+         -9
+        ]
+       ],
+       [
+        [
+         111,
+         111,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         56,
+         111,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-range": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "5 15 25",
+       [
+        [
+         "10",
+         213
+        ],
+        [
+         "20",
+         -9
+        ]
+       ],
+       [
+        [
+         222,
+         222,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         111,
+         222,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         0,
+         222,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-series": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "1 2 3",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ]
+       ],
+       [
+        [
+         220,
+         222,
+         "rgb(1, 2, 3)"
+        ],
+        [
+         218,
+         222,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         215,
+         222,
+         "rgb(4, 5, 6)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-several": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "5",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ]
+       ],
+       [
+        [
+         211,
+         222,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "5",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ]
+       ],
+       [
+        [
+         211,
+         222,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         211,
+         222,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "5",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "100",
+         -9
+        ]
+       ],
+       [
+        [
+         211,
+         222,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         211,
+         222,
+         "rgb(92, 184, 92)"
+        ],
+        [
+         211,
+         222,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-thresholds": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       "10 30 45",
+       [
+        [
+         "0",
+         213
+        ],
+        [
+         "20",
+         139
+        ],
+        [
+         "40",
+         65
+        ],
+        [
+         "50",
+         28
+        ],
+        [
+         "60",
+         -9
+        ]
+       ],
+       [
+        [
+         185,
+         222,
+         "rgb(0, 128, 0)"
+        ],
+        [
+         111,
+         222,
+         "rgb(255, 165, 0)"
+        ],
+        [
+         56,
+         222,
+         "rgb(255, 0, 0)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "graph-units": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       "12.5%",
+       [
+        [
+         "0%",
+         213
+        ],
+        [
+         "100%",
+         -9
+        ]
+       ],
+       [
+        [
+         194,
+         222,
+         "rgb(92, 184, 92)"
+        ]
+       ],
+       60
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "host-and-port": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "host-trailing-slash": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "host-wins-over-port": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "host-with-path": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/my/custom/path/f?_=TIME"
+    ]
+   }
+  ],
+  "host-without-scheme": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "image": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       null
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "image-auto": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       null
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "image-failure": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "extra": [
+       0,
+       0,
+       null
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "image-fields": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       null
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=a"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       null
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "b",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       null
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "b",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=b"
+    ]
+   }
+  ],
+  "image-grid": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       [
+        400,
+        300,
+        302119068
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "image-grid-labels": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       [
+        400,
+        300,
+        419202245
+       ]
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "image-refresh": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       null
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       null
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "names": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "restart",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "restart",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=Restart&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "restart",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=Stop&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "names-empty": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=1&x=1"
+    ]
+   }
+  ],
+  "names-in-show": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "ok",
+        false
+       ],
+       [
+        "query",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "ok",
+        false
+       ],
+       [
+        "query",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "a-field=new value=1\nsome_field=7\nunknown=1\n"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=ok&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "ok",
+        false
+       ],
+       [
+        "query",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "7",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "new value=1",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "a-field=new value=1\nsome_field=7\nunknown=1\n"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=query&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "ok",
+        false
+       ],
+       [
+        "query",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "7",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "new value=1",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "a-field=new value=1\nsome_field=7\nunknown=1\n"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=ok&some_field=7&a-field=new+value%3D1&my-checkbox=true&empty=&zero=0&x=1.5&some_field=7&a-field=new+value%3D1&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "names-odd": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "do it",
+        false
+       ],
+       [
+        "a&b",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "do it",
+        false
+       ],
+       [
+        "a&b",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=do%20it&x=1&x=1"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "do it",
+        false
+       ],
+       [
+        "a&b",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=a%26b&x=1&x=1"
+    ]
+   }
+  ],
+  "names-without-clear": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "ok",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "ok",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=ok&x=1&x=1"
+    ]
+   }
+  ],
+  "no-fields-with-buttons": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   }
+  ],
+  "port-only": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "query-checkbox": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "query",
+        false
+       ],
+       [
+        "go",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "flag",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "query",
+        false
+       ],
+       [
+        "go",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "flag",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "x",
+        "text",
+        "",
+        false
+       ]
+      ],
+      "output": [
+       "flag=false\nx="
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=query&flag=true&x=a&flag=true&x=a"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "query",
+        false
+       ],
+       [
+        "go",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "flag",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "x",
+        "text",
+        "",
+        false
+       ]
+      ],
+      "output": [
+       "flag=false\nx="
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&web%2Ffeeds%2Fcommand=go&flag=false&x=&flag=false&x="
+    ]
+   }
+  ],
+  "several": [
+   {
+    "feeds": {
+     "a": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "1"
+      ],
+      "style": []
+     },
+     "b": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "2"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/a?_=TIME",
+     "/b?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "a": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "1"
+      ],
+      "style": []
+     },
+     "b": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "2"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/a?_=TIME"
+    ]
+   }
+  ],
+  "start-stop-click-no-form": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        true
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=start&&command=start"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        true
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=stop&&command=stop"
+    ]
+   }
+  ],
+  "start-stop-error": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "bad",
+       true
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=start&path=a&command=start"
+    ]
+   }
+  ],
+  "start-stop-error-no-message": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "error",
+       true
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=start&&command=start"
+    ]
+   }
+  ],
+  "start-stop-fields": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "/a b",
+        false
+       ],
+       [
+        "n",
+        "number",
+        "1",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   }
+  ],
+  "start-stop-names": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        true
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=start&x=a&command=start"
+    ]
+   }
+  ],
+  "start-stop-no-form": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": []
+   }
+  ],
+  "start-stop-no-status": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       "x",
+       "",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=start&&command=start"
+    ]
+   }
+  ],
+  "start-stop-not-running": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        true
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&path=a"
+    ]
+   }
+  ],
+  "start-stop-poll-empty": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "start-stop-poll-error": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "a",
+        true
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&path=a"
+    ]
+   }
+  ],
+  "start-stop-poll-failure": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "start-stop-running": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        true
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        true
+       ]
+      ],
+      "extra": [
+       null,
+       "running",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "new",
+        true
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&path=a"
+    ]
+   }
+  ],
+  "start-stop-show": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   }
+  ],
+  "start-stop-show-false": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": [
+       [
+        "x",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&x=a"
+    ]
+   }
+  ],
+  "start-stop-start": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "/a b",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        true
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        true
+       ]
+      ],
+      "extra": [
+       "some output",
+       "started",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "/a b",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=start&path=%2Fa+b&command=start"
+    ]
+   }
+  ],
+  "start-stop-start-stop": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        true
+       ],
+       [
+        "stop",
+        false
+       ],
+       [
+        "clear",
+        true
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=start&path=a&command=start"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        true
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "a",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME&command=stop&path=a&command=stop"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "start",
+        false
+       ],
+       [
+        "stop",
+        true
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "extra": [
+       null,
+       "success",
+       false
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "x",
+        false
+       ]
+      ]
+     }
+    },
+    "requests": []
+   }
+  ],
+  "submit": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "a=1\nb=2"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "a=1\nb=2"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "submit-auto": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "submit-empty-reply": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       " "
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "submit-failure": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       " "
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "submit-label": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "go now",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "go now",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "submit-refresh-does-nothing": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   }
+  ],
+  "submit-show-string": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "some_field",
+        "number",
+        "5",
+        false
+       ],
+       [
+        "a-field",
+        "text",
+        "hello world",
+        false
+       ],
+       [
+        "my-checkbox",
+        "checkbox",
+        true,
+        false
+       ],
+       [
+        "off",
+        "checkbox",
+        false,
+        false
+       ],
+       [
+        "empty",
+        "text",
+        "",
+        false
+       ],
+       [
+        "zero",
+        "number",
+        "0",
+        false
+       ],
+       [
+        "x",
+        "number",
+        "1.5",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5&some_field=5&a-field=hello+world&my-checkbox=true&empty=&zero=0&x=1.5"
+    ]
+   }
+  ],
+  "submit-url-with-query": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "x",
+        "number",
+        "1",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/elsewhere?a=1&_=TIME&x=1&x=1"
+    ]
+   }
+  ],
+  "text": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-auto": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-auto-on-off": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-empty": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       " "
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-empty-no-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       " "
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-failure": [
+   {
+    "feeds": {
+     "f": {
+      "alert": true,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       " "
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-failure-no-alert": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       " "
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-html": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "<a href=\"http://example.com\" target=\"_blank\">smh</a> &amp; <b>bold</b>"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-multiline": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "a\nb\n"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-show-items-0": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-show-items-2": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "x"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "x",
+       "x"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "x",
+       "x"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-style": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": [
+       "font-size:40px;color:yellow"
+      ]
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-unicode": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "é 漢  "
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "text-url": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/elsewhere/x?_=TIME"
+    ]
+   }
+  ],
+  "text-url-with-query": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "fields": [],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/elsewhere?a=1&_=TIME"
+    ]
+   }
+  ],
+  "track-extent": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       400,
+       205654463
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME",
+     "/i.svg"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       400,
+       15522840
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "track-pixels": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       400,
+       478819263
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME",
+     "/i.svg"
+    ]
+   }
+  ],
+  "track-style": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       400,
+       710939847
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME",
+     "/i.svg"
+    ]
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [],
+      "extra": [
+       400,
+       300,
+       400,
+       710939847
+      ],
+      "fields": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME"
+    ]
+   }
+  ],
+  "wiki-log-time": [
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "/log/time.log",
+        false
+       ],
+       [
+        "comment",
+        "text",
+        "abc",
+        false
+       ],
+       [
+        "reset",
+        "number",
+        "0",
+        false
+       ]
+      ],
+      "output": [],
+      "style": []
+     }
+    },
+    "requests": []
+   },
+   {
+    "feeds": {
+     "f": {
+      "alert": false,
+      "buttons": [
+       [
+        "submit",
+        false
+       ],
+       [
+        "clear",
+        false
+       ]
+      ],
+      "fields": [
+       [
+        "path",
+        "text",
+        "/log/time.log",
+        false
+       ],
+       [
+        "comment",
+        "text",
+        "abc",
+        false
+       ],
+       [
+        "reset",
+        "number",
+        "0",
+        false
+       ]
+      ],
+      "output": [
+       "ok"
+      ],
+      "style": []
+     }
+    },
+    "requests": [
+     "/f?_=TIME&path=%2Flog%2Ftime.log&comment=abc&reset=0&path=%2Flog%2Ftime.log&comment=abc&reset=0"
+    ]
+   }
+  ]
+ },
+ "defaults": {
+  "csv": {
+   "a": {
+    "alert": true,
+    "csv": {
+     "fields": "",
+     "max": "",
+     "max_color": "red",
+     "min": "",
+     "min_color": "orange",
+     "show_items": 1,
+     "threshold_alert": false
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "csv",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "csv": {
+     "alert": true,
+     "fields": "a,b",
+     "max": "",
+     "max_color": "blue",
+     "min": "1",
+     "min_color": "orange",
+     "show_items": 1,
+     "threshold_alert": false
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "csv-table",
+    "url": "http://BACKEND/b",
+    "view": "show"
+   }
+  },
+  "graph": {
+   "a": {
+    "alert": true,
+    "graph": {
+     "max": 100,
+     "min": 0,
+     "thresholds": []
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "graph",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "graph": {
+     "max": 5,
+     "min": -5,
+     "thresholds": [
+      {
+       "color": "green",
+       "value": -1
+      },
+      {
+       "color": "red",
+       "value": 3
+      }
+     ],
+     "units": "%"
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "graph",
+    "url": "http://BACKEND/b",
+    "view": "show"
+   }
+  },
+  "image": {
+   "f": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "image",
+    "url": "http://BACKEND/f",
+    "view": "show"
+   }
+  },
+  "image-grid": {
+   "a": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": true,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "image",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": false,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": true
+     },
+     "show": true,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": -5,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "image",
+    "url": "http://BACKEND/b",
+    "view": "show"
+   }
+  },
+  "image-refresh": {
+   "a": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": true,
+     "interval": 5
+    },
+    "type": "image",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 0
+    },
+    "type": "image",
+    "url": "http://BACKEND/b",
+    "view": "show"
+   },
+   "c": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": true,
+     "interval": 2
+    },
+    "type": "image",
+    "url": "http://BACKEND/c",
+    "view": "show"
+   },
+   "d": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 3
+    },
+    "type": "image",
+    "url": "http://BACKEND/d",
+    "view": "show"
+   }
+  },
+  "map": {
+   "a": {
+    "alert": true,
+    "map": {
+     "alpha_step": 0,
+     "bing_maps_key": "",
+     "draw_interval": 100,
+     "extent": "0,0,1,1",
+     "fill": "#3aee23",
+     "follow": false,
+     "image": "x.png",
+     "imagery_set": "",
+     "radius": 5,
+     "stroke": "#10a81a",
+     "stroke_width": 2,
+     "trail": false
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "map",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "map": {
+     "alpha_step": 0,
+     "bing_maps_key": "k",
+     "draw_interval": 100,
+     "extent": "0,0,1,1",
+     "fill": "#3aee23",
+     "follow": true,
+     "image": "x.png",
+     "imagery_set": "Road",
+     "radius": 5,
+     "stroke": "#10a81a",
+     "stroke_width": 2,
+     "trail": false
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "map",
+    "url": "http://BACKEND/b",
+    "view": "show"
+   }
+  },
+  "start_stop": {
+   "a": {
+    "alert": true,
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "start_stop",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "form": {
+     "fields": {
+      "x": 1
+     }
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "type": "start_stop",
+    "url": "http://BACKEND/b",
+    "view": "show",
+    "width": 600
+   }
+  },
+  "stream": {
+   "a": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "show": true,
+    "stream": {
+     "autoplay": false
+    },
+    "type": "stream",
+    "url": "ws://127.0.0.1:1/endpoint?xpath=a&data_uri=true"
+   },
+   "b": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "show": true,
+    "stream": {
+     "autoplay": true
+    },
+    "type": "stream",
+    "url": "ws://127.0.0.1:1/endpoint?xpath=x/y&data_uri=true",
+    "xpath": "x/y"
+   },
+   "c": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "show": true,
+    "stream": {
+     "autoplay": false
+    },
+    "type": "stream",
+    "url": "ws://127.0.0.1:1/z"
+   }
+  },
+  "text": {
+   "a": {
+    "alert": true,
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "text": {
+     "show_items": 1
+    },
+    "type": "text",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "height": 5,
+    "hint": "h",
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "text": {
+     "show_items": 1,
+     "show_lines": 7
+    },
+    "type": "text",
+    "url": "http://BACKEND/b",
+    "view": "show"
+   },
+   "c": {
+    "alert": false,
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "text": {
+     "show_items": 1
+    },
+    "type": "text",
+    "url": "http://BACKEND/c",
+    "view": "show"
+   }
+  },
+  "track": {
+   "a": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "track": {
+     "alpha_step": 0,
+     "draw_interval": 100,
+     "extent": "",
+     "fill": "#3aee23",
+     "image": "",
+     "radius": 5,
+     "scale": 100,
+     "stroke": "#10a81a",
+     "stroke_width": 2,
+     "trail": false
+    },
+    "type": "track",
+    "url": "http://BACKEND/a",
+    "view": "show"
+   },
+   "b": {
+    "alert": true,
+    "grid": {
+     "axis_width": 2,
+     "grid_lines": {
+      "color": "rgba(100, 100, 100, 0.4)",
+      "show": true,
+      "width": 1
+     },
+     "labels": {
+      "color": "rgba(0, 0, 0, 0.9)",
+      "font": "18px sans-serif",
+      "show": false
+     },
+     "show": false,
+     "step_length": 5,
+     "x": {
+      "color": "rgba(255, 0, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "x_offset": 0,
+     "y": {
+      "color": "rgba(0, 255, 0, 0.5)",
+      "max": 10,
+      "min": 0,
+      "step": 1
+     },
+     "y_offset": 0
+    },
+    "refresh": {
+     "auto": false,
+     "interval": 2
+    },
+    "track": {
+     "alpha_step": 0.1,
+     "draw_interval": 100,
+     "extent": "1,2,3,4",
+     "fill": "#ffffff",
+     "image": "",
+     "radius": 5,
+     "scale": 100,
+     "stroke": "#10a81a",
+     "stroke_width": 2,
+     "trail": true
+    },
+    "type": "track",
+    "url": "http://BACKEND/b",
+    "view": "show"
+   }
+  }
+ }
+}

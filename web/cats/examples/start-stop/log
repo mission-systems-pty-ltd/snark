@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# example of start_stop backend: reads form as <name>=<value> lines, replies with json
+# (pretends to log: only remembers whether it is running)
+
+state=${TMPDIR:-/tmp}/snark.web.cats.example.log.state
+command=$( sed -n 's/^command=//p' | tail -n1 )
+case "$command" in
+    start) touch "$state"; message=started ;;
+    stop) rm -f "$state"; message=stopped ;;
+    *) message=ready ;;
+esac
+[[ -e "$state" ]] && running=1 || running=0
+echo '{ "status": { "code": 0, "message": "'$message'" }, "running": { "status": '$running' } }'

@@ -1,0 +1,28 @@
+{
+    "host": "http://localhost:7000",
+    "feeds": {
+        "tiles": {
+            "type": "map",
+            "map": {
+                "imagery_set": "Road",
+                "follow": true,
+                "trail": true
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        },
+        "image": {
+            "type": "map",
+            "map": {
+                "image": "examples/image.svg",
+                "extent": "0,0,400,300"
+            },
+            "refresh": {
+                "interval": 1,
+                "auto": true
+            }
+        }
+    }
+}

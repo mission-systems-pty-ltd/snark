@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# websocketd endpoint: one frame per line as data uri; QUERY_STRING: e.g. xpath=camera&data_uri=true&count=1
+
+[[ "$QUERY_STRING" =~ count=([0-9]+) ]] && count=${BASH_REMATCH[1]} || count=0
+cd "$( dirname "$0" )"
+for (( i = 0; count == 0 || i < count; i++ )); do
+    echo "data:image/svg+xml;base64,$( sed "s/SECONDS/$i/" image.svg | base64 -w 0 )"
+    sleep 0.2
+done

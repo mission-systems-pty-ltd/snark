@@ -1,0 +1,10 @@
+{
+    "image": {
+        "command": "sed s/SECONDS/$( date +%S )/ image.svg",
+        "content-type": "image/svg+xml"
+    },
+    "grid": {
+        "command": "sed s/SECONDS/$( date +%S )/ image.svg",
+        "content-type": "image/svg+xml"
+    }
+}

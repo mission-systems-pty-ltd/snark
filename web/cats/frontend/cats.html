@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>feeds</title>
+    <link rel="icon" type="image/svg+xml" href="cats/icon.svg">
+    <link rel="stylesheet" href="cats/css/cats.css">
+</head>
+<body>
+    <header>
+        <label class="config">config <select id="config"></select></label>
+        <label class="config" hidden>layout <select id="layout"></select></label>
+        <span id="hidden-count"></span>
+        <span id="summary" role="status"></span>
+        <button type="button" id="undo" hidden>undo reset</button>
+        <button type="button" id="save" title="layout has unsaved changes" hidden>save layout *</button>
+        <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="menu">settings</button>
+    </header>
+    <aside id="menu" hidden aria-label="settings"></aside>
+    <input type="file" id="import" accept=".layout,.json" aria-label="layout file" hidden>
+    <div id="notice" role="status" hidden><span></span> <button type="button" aria-label="close message">×</button></div>
+    <main id="container"></main>
+    <p id="load-error" class="error" hidden>the page has not loaded completely; please <a href="">reload</a></p>
+    <script type="module" src="cats/js/main.js" onerror="document.getElementById( 'load-error' ).hidden = false"></script>
+    <noscript>this page needs javascript</noscript>
+</body>
+</html>

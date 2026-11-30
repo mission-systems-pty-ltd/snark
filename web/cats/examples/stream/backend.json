@@ -1,0 +1,5 @@
+{
+    "unused": {
+        "command": "echo stream feeds are served by websocketd"
+    }
+}
