@@ -2,6 +2,7 @@
 // Copyright (c) 2020 Vsevolod Vlaskine
 
 #include <signal.h>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #ifndef Q_MOC_RUN
@@ -100,6 +101,13 @@ void controller::_update_view()
 
 void controller::read()
 {
+    if( _camera_reader && _camera_reader->failed() )
+    {
+        std::cerr << "view-points: failed to read camera stream; exiting..." << std::endl;
+        viewer->finalise();
+        std::cout.flush();
+        std::_Exit( 1 ); // reader threads may be blocked in read(), thus cannot be joined
+    }
     //     if( viewer == NULL ) { return; }
     for( unsigned int i = 0; !viewer->m_offset && i < readers.size(); ++i )
     {

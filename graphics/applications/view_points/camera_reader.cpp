@@ -26,7 +26,7 @@ bool CameraReader::isShutdown() const { return m_shutdown; }
 void CameraReader::read()
 {
     while( !m_shutdown && read_once() );
-    std::cerr << "view-points: end of camera stream " << options.filename << std::endl;
+    if( !_failed ) { std::cerr << "view-points: end of camera stream " << options.filename << std::endl; }
     m_shutdown = true;
 }
 
@@ -48,8 +48,9 @@ bool CameraReader::read_once()
         m_orientation = p->orientation;
         return true;
     }
-    catch( std::exception& ex ) { std::cerr << "view-points: " << ex.what() << std::endl; }
-    catch( ... ) { std::cerr << "view-points: unknown exception" << std::endl; }
+    catch( std::exception& ex ) { std::cerr << "view-points: camera stream " << options.filename << ": " << ex.what() << std::endl; }
+    catch( ... ) { std::cerr << "view-points: camera stream " << options.filename << ": unknown exception" << std::endl; }
+    _failed = true;
     return false;
 }
 

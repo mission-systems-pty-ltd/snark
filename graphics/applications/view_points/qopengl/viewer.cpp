@@ -99,6 +99,7 @@ viewer::viewer( controller_base* handler
     , _grab( comma::name_value::parser( "filename", ';', '=', false ).get( grab_options, viewer::grab::options_t() ) )
     , _camera_options( camera_options )
 {
+    scene_radius = arg_scene_radius;
     if( !on_exit_options.empty() ) // todo: quick and dirty; do it properly
     {
         for( const auto& s: comma::split( on_exit_options, ';' ) )
@@ -336,7 +337,8 @@ void viewer::look_at_center()
     //std::cerr << "==> viewer::look_at_center: center: " << _scene_center << "; scene radius: " << scene_radius << std::endl;
     //std::cerr << "==> a: world:" << std::endl << _camera.world << std::endl;
     _camera.set_center( _scene_center );
-    _camera.set_orientation( 3 * M_PI / 4, -M_PI / 4, -M_PI / 4 );
+    _camera.set_world( QVector3D( 0, 0, 0 ), QVector3D( 3 * M_PI / 4, -M_PI / 4, -M_PI / 4 ) );
+    _camera.world.translate( -_scene_center ); // to look at the scene centre rather than at the origin
     _camera.set_position( QVector3D( 0, 0, -2.6 * scene_radius ) ); // _camera.set_position( _scene_center + QVector3D( 0, 0, -2.6 * scene_radius ) );
     //std::cerr << "==> b: world:" << std::endl << _camera.world << std::endl;
 }
@@ -358,11 +360,10 @@ void viewer::look_at_center()
 //     camera.set_position(QVector3D(0,0,-p.norm()));    //camera is in 0,0,-z in world coordinate
 // }
 
-void viewer::set_camera_position( const Eigen::Vector3d& position, const Eigen::Vector3d& rotation ) // todo?! move this method to camera.h/cpp?! orientation obliterates position?
+void viewer::set_camera_position( const Eigen::Vector3d& position, const Eigen::Vector3d& rotation )
 {
     //std::cerr << "==> viewer::set_camera_position: " << std::setprecision(16) << position.transpose() << "; " << orientation.transpose() << std::endl;
-    const Eigen::Vector3d& p = position - *m_offset;
-    _camera.set_position( QVector3D( p.x(), p.y(), p.z() ), QVector3D( rotation.x(), rotation.y(), rotation.z() ), true );
+    _camera.set_pose( position - *m_offset, rotation );
 }
 
 // void viewer::set_camera_position( const Eigen::Vector3d& position, const Eigen::Vector3d& orientation ) // todo?! move this method to camera.h/cpp?! orientation obliterates position?
@@ -392,8 +393,8 @@ void viewer::load_camera_config( const std::string& filename )
         boost::property_tree::read_json( iss, camera_config );
         comma::from_ptree from_ptree( camera_config, true );
         comma::visiting::apply( from_ptree ).to( _camera );
-        _camera_bookmarks.push_back( _camera ); // todo! quick and dirty; better usage semantics?
         _camera.update_projection( size() );
+        _camera_bookmarks.push_back( _camera ); // todo! quick and dirty; better usage semantics?
         std::cerr << "view-points: loaded camera config from " << filename << std::endl;
     }
     catch( ... )
@@ -443,11 +444,13 @@ void viewer::write_camera_config( std::ostream& os, bool on_change, bool pretty 
 
 void viewer::write_camera_position_( std::ostream& os, bool on_change )
 {
+    if( !m_offset ) { return; } // no data yet, thus camera position is not defined yet
     if( on_change && previous_camera_ && _camera.camera == previous_camera_->camera && _camera.world == previous_camera_->world ) { return; }
     previous_camera_ = _camera;
-    const auto& position = _camera.get_position( true ); // todo: fix frame
-    const auto& orientation = _camera.get_orientation( true );  // todo: fix frame
-    os << std::setprecision( 16 ) << position.x() + m_offset->x() << ',' << position.y() + m_offset->y() << ',' << position.z() + m_offset->z() << ',' << orientation.x() << ',' << orientation.y() << ',' << orientation.z() << std::endl;
+    const auto& pose = _camera.get_pose();
+    const Eigen::Vector3d position = pose.first + *m_offset;
+    const Eigen::Vector3d& orientation = pose.second;
+    os << std::setprecision( 16 ) << position.x() << ',' << position.y() << ',' << position.z() << ',' << orientation.x() << ',' << orientation.y() << ',' << orientation.z() << std::endl;
 }
 
 void viewer::grab::_reopen()

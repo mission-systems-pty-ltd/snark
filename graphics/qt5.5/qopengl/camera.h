@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <utility>
 #include <Eigen/Core>
 #include <QMatrix4x4>
 #include <QVector3D>
@@ -82,6 +83,13 @@ class camera_transform
         void set_position( const QVector3D& translation, const QVector3D& rotation, bool from_ned = false );
 
         QVector3D get_position( bool to_ned = false ) const;
+
+        /// set camera pose: position and orientation (roll, pitch, yaw) of the camera itself, in north-east-down frame
+        /// rotation goes to world, so that camera remains pure translation, as pan, zoom, and distance expect
+        void set_pose( const Eigen::Vector3d& position, const Eigen::Vector3d& orientation );
+
+        /// get camera pose (position and roll, pitch, yaw) in north-east-down frame, i.e. the inverse of set_pose()
+        std::pair< Eigen::Vector3d, Eigen::Vector3d > get_pose() const;
 
         /// distance between camera and center
         double distance() const;

@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# fly camera around a unit cube: camera poses are read from a timestamped stream, played back in real time
+#
+# usage: view-points-camera-trajectory [<speed>] [<view-points options>]
+#     <speed>: playback speed, poses per second; default: 25
+
+speed=${1:-25}
+shift
+
+function cube-vertices() # x,y,z,id,label
+{
+    local x y z id=0
+    for x in 0 1; do for y in 0 1; do for z in 0 1; do echo $x,$y,$z,$(( id++ )),$x:$y:$z; done; done; done
+}
+
+function cube-edges() # first,second
+{
+    local a b
+    for a in 0 1; do for b in 0 1; do
+        echo 0,$a,$b,1,$a,$b
+        echo $a,0,$b,$a,1,$b
+        echo $a,$b,0,$a,$b,1
+    done; done
+}
+
+# x,y,z,roll,pitch,yaw in north-east-down frame (i.e. negative z is up)
+# the circle centre is off the cube centre, thus the camera gets closer to and farther from the cube; camera always looks at the cube centre
+function camera-poses()
+{
+    awk -v n=250 -v laps=20 -v radius=4 -v cx=2 -v cy=1 -v height=1.5 'BEGIN {
+        pi = atan2( 0, -1 )
+        for( i = 0; i < n * laps; ++i )
+        {
+            a = 2 * pi * i / n
+            x = cx + radius * cos( a )
+            y = cy + radius * sin( a )
+            z = 0.5 - height
+            dx = 0.5 - x; dy = 0.5 - y; dz = 0.5 - z
+            printf( "%.9f,%.9f,%.9f,0,%.9f,%.9f\n", x, y, z, atan2( -dz, sqrt( dx * dx + dy * dy ) ), atan2( dy, dx ) )
+        }
+    }'
+}
+
+function timed-camera-poses() # t,x,y,z,roll,pitch,yaw
+{
+    camera-poses | csv-paste line-number - | csv-time --from seconds | csv-play --speed "$speed" --quiet
+}
+
+view-points --no-stdin \
+            --scene-center 0.5,0.5,0.5 \
+            --camera-position <( timed-camera-poses )";fields=t,x,y,z,roll,pitch,yaw" \
+            <( cube-vertices )";fields=x,y,z,id,label;weight=10;size=8;title=vertices" \
+            <( cube-edges )";shape=line;fields=first,second;color=grey;size=12;title=edges" \
+            "$@"

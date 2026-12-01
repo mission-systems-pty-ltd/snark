@@ -73,7 +73,7 @@ void camera_transform::pan( float dx, float dy ) { camera.translate( dx, dy, 0 )
 void camera_transform::zoom( float dz )
 {
     camera.translate( 0, 0, dz );
-    if( _projection.orthographic ) { update_projection(); }
+    update_projection(); // orthographic: view size, perspective: far plane depend on distance
 }
 
 void camera_transform::pivot( float dx,float dy )
@@ -233,7 +233,7 @@ void camera_transform::set_position( const QVector3D& v, bool from_ned )
     camera.translate( from_ned ? _from_ned( v ) : v );
     //std::cerr << "==> set_position(): " << v.x() << "," << v.y() << "," << v.z() << std::endl;
     //std::cerr << "==> camera_transform::set_position: v: " << std::setprecision( 16 ) << v << " from_ned: " << _from_ned( v ) << " get_position: " << get_position(true) << std::endl;
-    if( _projection.orthographic ) { update_projection(); } // probably don't need to update projection here
+    update_projection(); // orthographic: view size, perspective: far plane depend on distance
 }
 
 void camera_transform::set_position( const QVector3D& translation, const QVector3D& rotation, bool from_ned )
@@ -242,7 +242,7 @@ void camera_transform::set_position( const QVector3D& translation, const QVector
     camera.setToIdentity();
     camera.translate( from_ned ? _from_ned( translation ) : translation );
     camera.rotate( from_ned ? _quaternion( rotation.x(), rotation.y(), rotation.z() ) * ned : _quaternion( rotation.x(), rotation.y(), rotation.z() ) );
-    if( _projection.orthographic ) { update_projection(); } // probably don't need to update projection here
+    update_projection(); // orthographic: view size, perspective: far plane depend on distance
 }
 
 // void camera_transform::set_camera( const QVector3D& position, const QVector3D& orientation, bool from_ned )
@@ -260,6 +260,39 @@ QVector3D camera_transform::get_position( bool to_ned ) const
     //auto v = camera.column( 3 ).toVector3DAffine();
     //std::cerr << "==> get_position(): " << v.x() << "," << v.y() << "," << v.z() << std::endl;
     return to_ned ? _to_ned( camera.column(3).toVector3DAffine() ) : camera.column( 3 ).toVector3DAffine();
+}
+
+static Eigen::Matrix3d _ned_to_opengl() // ned camera axes (forward, right, down) to opengl camera axes (right, up, backward)
+{
+    Eigen::Matrix3d m;
+    m << 0, 1, 0
+       , 0, 0, -1
+       , -1, 0, 0;
+    return m;
+}
+
+void camera_transform::set_pose( const Eigen::Vector3d& position, const Eigen::Vector3d& orientation )
+{
+    const Eigen::Matrix3d m = _ned_to_opengl() * snark::rotation_matrix::rotation( orientation ).transpose();
+    const Eigen::Vector3d c( center.x(), center.y(), center.z() );
+    const Eigen::Vector3d t = m * ( c - position );
+    world.setToIdentity();
+    for( unsigned int row = 0; row < 3; ++row ) { for( unsigned int col = 0; col < 3; ++col ) { world( row, col ) = m( row, col ); } }
+    world.translate( -center );
+    set_position( QVector3D( t.x(), t.y(), t.z() ) );
+}
+
+std::pair< Eigen::Vector3d, Eigen::Vector3d > camera_transform::get_pose() const
+{
+    const QMatrix4x4 view = camera * world;
+    Eigen::Matrix3d m;
+    Eigen::Vector3d t;
+    for( unsigned int row = 0; row < 3; ++row )
+    {
+        for( unsigned int col = 0; col < 3; ++col ) { m( row, col ) = view( row, col ); }
+        t( row ) = view( row, 3 );
+    }
+    return std::make_pair( Eigen::Vector3d( -m.transpose() * t ), snark::rotation_matrix::roll_pitch_yaw( Eigen::Matrix3d( m.transpose() * _ned_to_opengl() ) ) );
 }
 
 double camera_transform::distance() const { return std::abs(get_position().z()); }

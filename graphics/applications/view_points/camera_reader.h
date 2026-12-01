@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <atomic>
 #ifndef Q_MOC_RUN
 #include <boost/scoped_ptr.hpp>
 #include <boost/thread.hpp>
@@ -36,6 +37,7 @@ class CameraReader
         void render();
 
         bool isShutdown() const;
+        bool failed() const { return _failed; } // true, if reading stopped due to an error, e.g. bad record
         void shutdown();
         Eigen::Vector3d position() const;
         Eigen::Vector3d orientation() const;
@@ -43,6 +45,7 @@ class CameraReader
 
     private:
         bool m_shutdown;
+        std::atomic< bool > _failed{false};
         comma::io::istream m_istream;
         Eigen::Vector3d m_position;
         Eigen::Vector3d m_orientation;
