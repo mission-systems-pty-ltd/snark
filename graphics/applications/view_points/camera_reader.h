@@ -17,8 +17,8 @@ namespace snark { namespace graphics { namespace view {
 
 struct point_with_orientation // quick and dirty
 {
-    Eigen::Vector3d point;
-    Eigen::Vector3d orientation;
+    Eigen::Vector3d point{0, 0, 0};
+    Eigen::Vector3d orientation{0, 0, 0};
     point_with_orientation() : point( 0, 0, 0 ), orientation( 0, 0, 0 ) {}
     bool operator==( const point_with_orientation& rhs ) const { return point == rhs.point && orientation == rhs.orientation; }
     bool operator!=( const point_with_orientation& rhs ) const { return !operator==( rhs ); }
@@ -39,16 +39,18 @@ class CameraReader
         bool isShutdown() const;
         bool failed() const { return _failed; } // true, if reading stopped due to an error, e.g. bad record
         void shutdown();
+        bool initialised() const { return _initialised; } // true, if at least one pose has been read; until then, position and orientation are not defined
         Eigen::Vector3d position() const;
         Eigen::Vector3d orientation() const;
         void read();
 
     private:
-        bool m_shutdown;
+        std::atomic< bool > m_shutdown;
+        std::atomic< bool > _initialised{false};
         std::atomic< bool > _failed{false};
         comma::io::istream m_istream;
-        Eigen::Vector3d m_position;
-        Eigen::Vector3d m_orientation;
+        Eigen::Vector3d m_position{0, 0, 0};
+        Eigen::Vector3d m_orientation{0, 0, 0};
         boost::scoped_ptr< comma::csv::input_stream< point_with_orientation > > m_stream;
         mutable boost::recursive_mutex m_mutex; // todo: make lock-free
         boost::scoped_ptr< boost::thread > m_thread;

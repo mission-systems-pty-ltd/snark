@@ -43,8 +43,8 @@ namespace snark { namespace graphics { namespace view {
 struct PointWithId // quick and dirty
 {
     PointWithId() : point( 0, 0, 0 ), orientation( 0, 0, 0 ), id( 0 ), block( 0 ) {}
-    Eigen::Vector3d point;
-    Eigen::Vector3d orientation;
+    Eigen::Vector3d point{0, 0, 0};
+    Eigen::Vector3d orientation{0, 0, 0};
     comma::uint32 id;
     comma::uint32 block;
     color_t color;

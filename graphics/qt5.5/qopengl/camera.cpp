@@ -286,7 +286,7 @@ std::pair< Eigen::Vector3d, Eigen::Vector3d > camera_transform::get_pose() const
 {
     const QMatrix4x4 view = camera * world;
     Eigen::Matrix3d m;
-    Eigen::Vector3d t;
+    Eigen::Vector3d t{0, 0, 0};
     for( unsigned int row = 0; row < 3; ++row )
     {
         for( unsigned int col = 0; col < 3; ++col ) { m( row, col ) = view( row, col ); }

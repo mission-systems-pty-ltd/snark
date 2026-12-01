@@ -81,7 +81,7 @@ public:
 /// text label with 3d position
 struct label_t
 {
-    Eigen::Vector3d position;
+    Eigen::Vector3d position{0, 0, 0};
     color_t color;
     std::string text;
     label_t() {}

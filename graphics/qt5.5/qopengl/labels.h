@@ -18,7 +18,7 @@ class text_label : public label
         virtual void draw( QPainter& painter );
 
     private:
-        Eigen::Vector3d position;
+        Eigen::Vector3d position{0, 0, 0};
         std::string text;
         color_t color;
         int width;

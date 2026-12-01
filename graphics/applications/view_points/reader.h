@@ -121,8 +121,8 @@ class Reader : public reader_parameters
         comma::uint32 id_; // todo: quick and dirty; replace m_point, m_orientation, etc with PointWithId point_;
         color_t m_color;
         std::string m_label;
-        Eigen::Vector3d m_translation;
-        Eigen::Vector3d m_offset;
+        Eigen::Vector3d m_translation{0, 0, 0};
+        Eigen::Vector3d m_offset{0, 0, 0};
         QQuaternion m_quaternion;
 };
 

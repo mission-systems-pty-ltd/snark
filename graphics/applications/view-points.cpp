@@ -1,5 +1,8 @@
 // Copyright (c) 2011 The University of Sydney
 
+#ifndef WIN32
+#include <unistd.h>
+#endif
 #include <boost/filesystem.hpp>
 #include <QApplication>
 #if Qt3D_VERSION==1
@@ -799,6 +802,19 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
     COMMA_THROW( comma::exception, "expected shape, got \"" << shape << "\"" ); // never here
 }
 
+// check the path only, do not open it, since it may be a pipe, e.g. --camera-position <( socat -u tcp:localhost:12345 - )
+static void assert_camera_stream_readable( const std::string& name )
+{
+    if( name == "-" ) { return; }
+    const std::string scheme = comma::split( name, ':' )[0];
+    for( const char* s: { "tcp", "udp", "serial", "local", "zero-local", "zmq-local", "zero-tcp", "zmq-tcp" } ) { if( scheme == s ) { return; } } // not files; see comma::io::stream
+    COMMA_ASSERT_BRIEF( boost::filesystem::exists( name ), "--camera-position: expected <x>,<y>,<z>,<roll>,<pitch>,<yaw> or stream; file not found: '" << name << "'" );
+    COMMA_ASSERT_BRIEF( !boost::filesystem::is_directory( name ), "--camera-position: expected file or stream, got directory: '" << name << "'" );
+    #ifndef WIN32
+    COMMA_ASSERT_BRIEF( ::access( name.c_str(), R_OK ) == 0, "--camera-position: no permission to read '" << name << "'" );
+    #endif
+}
+
 static void version() { std::cerr << "Using Qt version " << QT_VERSION_STR << std::endl; }
 
 int main( int argc, char** argv )
@@ -834,15 +850,12 @@ int main( int argc, char** argv )
             if( !camera_position )
             {
                 comma::name_value::parser file_parser( "filename", ';', '=', false );
-                try
-                {
-                    std::cerr << " parse " << position << std::endl;
-                    camera_csv = file_parser.get< comma::csv::options >( position );
-                    camera_csv->full_xpath = false;
-                    if( camera_csv->fields.empty() ) { camera_csv->fields = "x,y,z,roll,pitch,yaw"; }
-                    camera_position_from_stdin = camera_csv->filename == "-";
-                }
-                catch( ... ) {}
+                std::cerr << " parse " << position << std::endl;
+                camera_csv = file_parser.get< comma::csv::options >( position );
+                camera_csv->full_xpath = false;
+                if( camera_csv->fields.empty() ) { camera_csv->fields = "x,y,z,roll,pitch,yaw"; }
+                camera_position_from_stdin = camera_csv->filename == "-";
+                assert_camera_stream_readable( camera_csv->filename );
             }
         }
         #if Qt3D_VERSION==1
@@ -863,7 +876,7 @@ int main( int argc, char** argv )
                                                                                                       , options.exists( "--output-camera-config,--output-camera" ) ) );
         #elif Qt3D_VERSION>=2
         double scene_radius = options.value( "--scene-radius,--radius", 10. );
-        QVector3D scene_center = comma::csv::ascii< QVector3D >( "x,y,z", ',' ).get( options.value< std::string >( "--scene-center,--center", "0,0,0" ) );
+        Eigen::Vector3d scene_center = comma::csv::ascii< Eigen::Vector3d >( "x,y,z", ',', false, Eigen::Vector3d::Zero() ).get( options.value< std::string >( "--scene-center,--center", "0,0,0" ) );
         options.assert_mutually_exclusive( "--output-camera-config,--output-camera", "--output-camera-position" );
         std::shared_ptr< snark::graphics::view::controller > controller( new snark::graphics::view::controller( background_color
                                                                                                               , camera_options
@@ -880,7 +893,7 @@ int main( int argc, char** argv )
                                                                                                               , options.value< std::string >( "--grab-frames,--grab", "" )
                                                                                                               , options.value< std::string >( "--on-exit", "" ) ) ); // todo? construct grab from grab options here?
         controller->viewer->scene_radius_fixed = options.exists( "--scene-radius,--radius,--camera-position" ); // todo! --camera-position: hyper-quick and dirty for now; fix scene radius update properly
-        controller->viewer->scene_center_fixed = options.exists( "--scene-center,--center,--camera-position" ); // todo! --camera-position: hyper-quick and dirty for now; fix scene center update properly
+        controller->viewer->scene_center_fixed = options.exists( "--scene-center,--center" );
         #endif
         bool stdin_explicitly_defined = false;
         for( const auto& property : properties )

@@ -96,7 +96,7 @@ public:
     viewer( controller_base* handler
           , const color_t& background_color
           , const viewer::camera::options& camera_options
-          , const QVector3D& scene_center
+          , const Eigen::Vector3d& scene_center
           , double scene_radius
           , const snark::graphics::view::click_mode& click_mode
           , const std::string& grab_options = ""
@@ -129,7 +129,8 @@ private slots:
     void _on_grab();
 
 private:
-    QVector3D _scene_center;
+    Eigen::Vector3d _fixed_scene_center{0, 0, 0}; // in world coordinates, i.e. scene offset not subtracted; used only if scene_center_fixed
+    boost::optional< QVector3D > _scene_center; // in scene coordinates, i.e. scene offset subtracted
     std::deque< snark::graphics::qopengl::camera_transform > _camera_bookmarks;
     unsigned int _camera_bookmarks_index{0};
     std::vector< snark::graphics::qopengl::camera_transform > _camera_transitions; // todo? quick and dirty; camera transition class?

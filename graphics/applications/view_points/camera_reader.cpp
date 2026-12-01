@@ -15,10 +15,9 @@ CameraReader::CameraReader( const comma::csv::options& options )
 
 void CameraReader::shutdown()
 {
-    if( m_shutdown ) { return; }
-    m_shutdown = true;
-    if( m_thread ) { m_thread->join(); }
-    m_istream.close();
+    const bool already_shut_down = m_shutdown.exchange( true ); // e.g. on the end of stream
+    if( m_thread && m_thread->joinable() ) { m_thread->join(); }
+    if( !already_shut_down ) { m_istream.close(); }
 }
 
 bool CameraReader::isShutdown() const { return m_shutdown; }
@@ -46,6 +45,7 @@ bool CameraReader::read_once()
         boost::recursive_mutex::scoped_lock lock( m_mutex );
         m_position = p->point;
         m_orientation = p->orientation;
+        _initialised = true;
         return true;
     }
     catch( std::exception& ex ) { std::cerr << "view-points: camera stream " << options.filename << ": " << ex.what() << std::endl; }

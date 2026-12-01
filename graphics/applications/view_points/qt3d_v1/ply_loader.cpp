@@ -41,8 +41,8 @@ namespace snark { namespace graphics { namespace view {
 
 struct ply_vertex
 {
-    Eigen::Vector3d point;
-    Eigen::Vector3d normal; // todo: make normals boost::optional
+    Eigen::Vector3d point{0, 0, 0};
+    Eigen::Vector3d normal{0, 0, 0}; // todo: make normals boost::optional
     QColor4ub color;
     ply_vertex() : point( 0, 0, 0 ), normal( 0, 0, 0 ), color( 255, 255, 255, 255 ) {} //ply_vertex() : point( 0, 0, 0 ), normal( 0, 0, 0 ), r( 0 ), g( 0 ), b( 0 ), a( 255 ) {}
 };

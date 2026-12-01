@@ -124,7 +124,11 @@ template <> struct shape_traits< std::pair< Eigen::Vector3d, Eigen::Vector3d > >
 };
 
 template < std::size_t Size >
-struct loop { boost::array< Eigen::Vector3d, Size > corners; };
+struct loop
+{
+    boost::array< Eigen::Vector3d, Size > corners;
+    loop() { corners.fill( Eigen::Vector3d::Zero() ); }
+};
 
 template < std::size_t Size >
 struct shape_traits< loop< Size > >
@@ -181,7 +185,7 @@ struct orientation // quick and dirty
 template < std::size_t Size >
 struct Ellipse // todo: quick and dirty, make size runtime variable
 {
-    Eigen::Vector3d center;
+    Eigen::Vector3d center{0, 0, 0};
     snark::graphics::view::orientation orientation;
     double major;
     double minor;
@@ -229,10 +233,10 @@ template < std::size_t Size > struct shape_traits< Ellipse< Size > >
 template < std::size_t Size >
 struct arc // todo: quick and dirty; generalize for ellipse; and maybe get rid of ellipse class; todo: quick and dirty, make size runtime variable
 {
-    Eigen::Vector3d begin;
+    Eigen::Vector3d begin{0, 0, 0};
     boost::optional< Eigen::Vector3d > middle;
-    Eigen::Vector3d end;
-    Eigen::Vector3d centre;
+    Eigen::Vector3d end{0, 0, 0};
+    Eigen::Vector3d centre{0, 0, 0};
     arc() : centre( 0, 0, 0 ) {}
 };
 
@@ -263,8 +267,8 @@ template < std::size_t Size > struct shape_traits< arc< Size > >
             return;
         }
         // get centre
-        Eigen::Vector3d centre;
-        Eigen::Vector3d normal;
+        Eigen::Vector3d centre{0, 0, 0};
+        Eigen::Vector3d normal{0, 0, 0};
         if( a.middle )
         {
             Eigen::Vector3d begin_middle = a.begin - *a.middle;
@@ -400,7 +404,7 @@ template< typename How > struct shape_traits< Eigen::Vector3d, How >
 
 struct axis
 {
-    Eigen::Vector3d position;
+    Eigen::Vector3d position{0, 0, 0};
     snark::roll_pitch_yaw orientation;
     axis() : position( 0, 0, 0 ), orientation( 0, 0, 0 ) {}
 };

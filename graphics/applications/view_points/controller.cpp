@@ -42,7 +42,7 @@ controller::controller( const color_t& background_color
                       , const boost::optional< Eigen::Vector3d >& cameraposition
                       , const boost::optional< Eigen::Vector3d >& cameraorientation
                       , const std::string& camera_config_filename
-                      , const QVector3D& scene_center
+                      , const Eigen::Vector3d& scene_center
                       , double scene_radius
                       , bool output_camera_config
                       , bool output_camera_position
@@ -159,15 +159,18 @@ void controller::read()
     }
     else if( _camera_reader )
     {
-        Eigen::Vector3d position = _camera_reader->position();
-        Eigen::Vector3d orientation = _camera_reader->orientation();
-        if( !m_cameraposition || !m_cameraposition->isApprox( position ) || !m_cameraorientation->isApprox( orientation ) ) // todo? move to viewer::set_camera_position()?
+        if( _camera_reader->initialised() )
         {
-            m_cameraposition = position;
-            m_cameraorientation = orientation;
-            viewer->set_camera_position( position, orientation );
-            _update_view();
-            update_view_required = true;
+            Eigen::Vector3d position = _camera_reader->position();
+            Eigen::Vector3d orientation = _camera_reader->orientation();
+            if( !m_cameraposition || !m_cameraposition->isApprox( position ) || !m_cameraorientation->isApprox( orientation ) ) // todo? move to viewer::set_camera_position()?
+            {
+                m_cameraposition = position;
+                m_cameraorientation = orientation;
+                viewer->set_camera_position( position, orientation );
+                _update_view();
+                update_view_required = true;
+            }
         }
     }
     else if( _initial_camera_position_from_scene_extents && extents_ready )

@@ -57,7 +57,7 @@ public:
               , const boost::optional< Eigen::Vector3d >& camera_position
               , const boost::optional< Eigen::Vector3d >& camera_orientation
               , const std::string& camera_config_filename
-              , const QVector3D& scene_center
+              , const Eigen::Vector3d& scene_center
               , double scene_radius
               , bool output_camera_config
               , bool output_camera_position
