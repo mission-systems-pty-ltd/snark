@@ -8,10 +8,12 @@ shape_reader_base::shape_reader_base( const reader_parameters& params
                                     , colored* c
                                     , const std::string& label
                                     , std::size_t shape_size
-                                    , std::size_t labels_per_instance )
+                                    , std::size_t labels_per_instance
+                                    , bool grouped )
     : Reader( params, c, label )
     , _buffer( size * shape_size )
     , _labels( size * labels_per_instance )
+    , _ids( grouped ? size * shape_size : 0 )
     , _axis_labels( comma::split( params.labels, ':' ) )
 {
     _axis_labels.resize( 3 );

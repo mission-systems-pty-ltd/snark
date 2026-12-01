@@ -9,6 +9,7 @@
 //#include <windows.h>
 #endif
 
+#include "grouping.h"
 #include "shape_with_id.h"
 #include "reader.h"
 #if Qt3D_VERSION==1
@@ -53,6 +54,7 @@ private:
         boost::scoped_ptr< comma::csv::input_stream< ShapeWithId< S > > > m_stream;
         boost::scoped_ptr< comma::csv::passed< ShapeWithId< S > > > m_passed;
         ShapeWithId< S > sample_;
+        grouping< vertex_t > _grouping;
 };
 
 #if Qt3D_VERSION>=2
@@ -75,7 +77,9 @@ template< typename S, typename How > inline void shape_reader< S, How >::update_
 {
     if( !shape ) { return; }
     shape->visible = m_show;
-    shape->update( _buffer.values().data(), _buffer.size() );
+    if( !is_grouped< How >::value ) { shape->update( _buffer.values().data(), _buffer.size() ); return; }
+    _grouping.update( _buffer, _ids );
+    shape->update( _grouping.values().data(), _grouping.values().size(), _grouping.sizes() );
 }
 
 template< typename S, typename How > inline void shape_reader< S, How >::update_labels() // todo! copying and heap allocation are pretty wasteful! improve performance
@@ -102,7 +106,7 @@ template< typename S, typename How > inline void shape_reader< S, How >::update_
 
 template< typename S, typename How >
 inline shape_reader< S, How >::shape_reader( const reader_parameters& params, colored* c, const std::string& label, const S& sample  )
-    : shape_reader_base( params, c, label, shape_traits< S, How >::size, shape_traits< S, How >::labels_per_instance )
+    : shape_reader_base( params, c, label, shape_traits< S, How >::size, shape_traits< S, How >::labels_per_instance, is_grouped< How >::value )
     , sample_( sample )
 {
 }
@@ -117,11 +121,13 @@ inline std::size_t shape_reader< S, How >::update( const Eigen::Vector3d& offset
     for( typename deque_t_::iterator it = m_deque.begin(); it != m_deque.end(); ++it )
     {
         shape_traits< S, How >::update( *this, *it, offset );
+        if( is_grouped< How >::value ) { _ids.add( it->id, it->block ); }
         if( !it->label.empty() ) { _labels.add( label_t( shape_traits< S, How >::center( it->shape ), it->color, it->label ), it->block ); }
     }
     if( m_shutdown )
     {
         _buffer.toggle();
+        _ids.toggle();
         _labels.toggle();
     }
     std::size_t s = m_deque.size();

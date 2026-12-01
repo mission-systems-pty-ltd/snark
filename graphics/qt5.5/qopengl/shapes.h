@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <vector>
 #include "types.h"
 #include <QOpenGLBuffer>
 #include <QOpenGLFunctions>
@@ -35,6 +36,10 @@ public:
     //this can only be called between begin_update and end_update
     //size: size of array e.g. update(v.data(),v.size())
     virtual void update( const vertex_t* vertices, std::size_t vertex_count );
+
+    /// same as above, but draw vertices as separate groups (e.g. a separate line strip for each group)
+    /// group_sizes: number of vertices in each consecutive group
+    void update( const vertex_t* vertices, std::size_t vertex_count, const std::vector< std::size_t >& group_sizes );
     
     /// set true to draw, false to hide; call widget update to take effect
     bool visible;
@@ -47,6 +52,7 @@ protected:
     float weight_;
     std::size_t size_;
     std::size_t vertex_count_;
+    std::vector< std::size_t > group_sizes_; // if empty, vertices are not grouped
     
     //GL context should be set and voa bound for these functions by caller (i.e. gl_widget)
     virtual void init();    //create buffer

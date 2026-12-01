@@ -65,6 +65,11 @@ struct ShapeWithId // quick and dirty
 
 struct how_t { struct points; struct lines; struct loop; }; // quick and dirty; for points only
 
+/// true, if points with different ids should be drawn as separate shapes
+template < typename How > struct is_grouped { static const bool value = false; };
+template <> struct is_grouped< how_t::lines > { static const bool value = true; };
+template <> struct is_grouped< how_t::loop > { static const bool value = true; };
+
 template < class S, typename How = how_t::points > struct shape_traits; // quick and dirty
 
 template <> struct shape_traits< snark::math::closed_interval< double, 3 > >

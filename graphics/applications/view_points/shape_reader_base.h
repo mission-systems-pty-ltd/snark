@@ -28,9 +28,11 @@ protected:
                      , colored* c
                      , const std::string& label
                      , std::size_t shape_size
-                     , std::size_t labels_per_instance = 1 );
+                     , std::size_t labels_per_instance = 1
+                     , bool grouped = false );
     block_buffer< vertex_t > _buffer;
     block_buffer< label_t > _labels;
+    block_buffer< comma::uint32 > _ids; // ids of vertices in _buffer; used only if shapes are grouped by id, otherwise empty
     std::vector< std::string > _axis_labels;
     bool _labels_no_more_updates{false}; // uber-quick and dirty
 };

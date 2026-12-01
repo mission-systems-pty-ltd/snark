@@ -36,6 +36,13 @@ void shape::update( const vertex_t* vertices, std::size_t vertex_count )
     vbo.write( 0, vertices, vertex_count * sizeof( vertex_t ) );
     vbo.release();
     vertex_count_ = vertex_count;
+    group_sizes_.clear();
+}
+
+void shape::update( const vertex_t* vertices, std::size_t vertex_count, const std::vector< std::size_t >& group_sizes )
+{
+    update( vertices, vertex_count );
+    group_sizes_ = group_sizes;
 }
 
 void shape::make_smooth()
@@ -48,7 +55,12 @@ void shape::make_smooth()
 void shape::paint()
 {
     QOpenGLVertexArrayObject::Binder binder( &vao );
-    if( size_ == 1 )
+    if( !group_sizes_.empty() )
+    {
+        std::size_t offset = 0;
+        for( auto size: group_sizes_ ) { glDrawArrays( mode, offset, size ); offset += size; }
+    }
+    else if( size_ == 1 )
     {
         glDrawArrays( mode, 0, vertex_count_ );
     }
