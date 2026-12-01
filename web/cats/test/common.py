@@ -32,7 +32,7 @@ def show( browser, site, backend ):
     def f( feeds, query='', **kwargs ):
         if 'host' not in kwargs and 'port' not in kwargs: kwargs['host'] = f'http://127.0.0.1:{backend.port}'
         site.configure( 'web.frontend.json', { 'feeds': feeds, **kwargs } )
-        browser.open( site.url( 'cats.html' + query ) )
+        browser.open( site.url( query ) )
         browser.wait( '!!document.querySelector( ".panel" )' )
     return f
 

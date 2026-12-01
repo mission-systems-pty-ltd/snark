@@ -161,7 +161,7 @@ def test_names_are_per_config( browser, site, backend, show ):
     show( four )
     save_as( browser, 'x' )
     site.configure( 'b.json', { 'host': f'127.0.0.1:{backend.port}', 'feeds': four } )
-    browser.open( site.url( 'cats.html?config=config/b.json' ) )
+    browser.open( site.url( '?config=config/b.json' ) )
     ready( browser )
     assert names( browser ) == [ 'default' ] and current( browser ) == 'default'
 

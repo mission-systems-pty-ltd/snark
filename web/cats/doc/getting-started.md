@@ -92,9 +92,10 @@ sudo make install
 | `snark_build_web` | off | required for everything below |
 | `snark_build_web_feeds` | on | `snark-webframes`, its service, and the old pages |
 | `snark_build_web_cats` | off | cats |
-| `snark_web_feeds_dir` | `/var/www/html/feeds` | where to install the pages |
+| `snark_web_cats_dir` | `/var/www/html/cats` | where to install cats |
+| `snark_web_feeds_dir` | `/var/www/html/feeds` | where to install the old pages |
 
-Old pages, if any, stay as they are, and share configuration files with cats.
+Old pages, if any, stay as they are. cats reads the same configuration files, but from its own `config` directory: copy them there. The two cannot be installed into the same directory.
 
 ### web server
 
@@ -102,10 +103,10 @@ Any web server; nothing to configure. For example:
 
 ```plaintext
 sudo apt install apache2
-sudo cp robot.json /var/www/html/feeds/config/web.frontend.json
+sudo cp robot.json /var/www/html/cats/config/web.frontend.json
 ```
 
-Open `http://<robot>/feeds/cats.html`. By default, it shows `config/web.frontend.json` (on phones and tablets: `config/tab.frontend.json`); to show another one: `cats.html?config=config/<name>.json`.
+Open `http://<robot>/cats/`. By default, it shows `config/web.frontend.json` (on phones and tablets: `config/tab.frontend.json`); to show another one: `http://<robot>/cats/?config=config/<name>.json`.
 
 ### backend service
 
@@ -179,7 +180,7 @@ Make a directory for the tutorial, with the page in the subdirectory `site` (cha
 cats=~/src/snark/web/cats
 mkdir -p ~/cats-tutorial/site/config
 cd ~/cats-tutorial
-ln -s $cats/frontend/cats.html $cats/frontend/cats site/
+ln -s $cats/frontend/index.html $cats/frontend/cats site/
 ```
 
 The last line makes links, so there is nothing to build: cats is plain javascript.
@@ -227,7 +228,7 @@ snark-webframes --config=backend.json --host=localhost --verbose
 python3 -m http.server 8080 --bind localhost --directory site
 ```
 
-Open <http://localhost:8080/cats.html?config=config/robot.json>. You should see the time, updated every second:
+Open <http://localhost:8080/?config=config/robot.json>. You should see the time, updated every second:
 
 ![clock](images/clock.png)
 
@@ -785,7 +786,7 @@ It is what people get until they save their own.
 
 ![on a phone](images/phone.png){width=300}
 
-**Several pages**: each `*.json` in `site/config` is a page. If there is more than one, choose at the top of the page, or give it in the url: `cats.html?config=config/<file>.json`.
+**Several pages**: each `*.json` in `site/config` is a page. If there is more than one, choose at the top of the page, or give it in the url: `http://localhost:8080/?config=config/<file>.json`.
 
 **Nested names**: feeds may be grouped, e.g. `{ "arm": { "left": { "command": ... } } }` in `backend.json` is the feed `"arm/left"` in `frontend.json`.
 

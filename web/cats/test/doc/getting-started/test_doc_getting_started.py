@@ -1,11 +1,11 @@
-'''tutorials/getting_started.md: whatever it tells the reader to do works'''
+'''doc/getting-started.md: whatever it tells the reader to do works'''
 
 import re, subprocess, sys, urllib.error, xml.dom.minidom
 from common import *
 from common_layouts import drag
 import tutorial as t
 
-name = 'getting_started.md'
+name = 'getting-started.md'
 source = ( t.directory / name ).read_text()
 
 @pytest.fixture( scope='module' )
@@ -33,10 +33,10 @@ def page( browser, running ):
         browser.wait( '!!document.querySelector( ".panel" )' )
     browser.resize( 1200, 900 )
     ( running.work / 'site/config/robot.json.layout' ).unlink( missing_ok=True )
-    browser.open( running.url.replace( 'cats.html', 'cats/icon.svg' ) ) # storage is per port
+    browser.open( running.url.replace( '/?', '/cats/icon.svg?' ) ) # storage is per port
     browser.eval( 'localStorage.clear()' )
     yield f
-    browser.open( running.url.replace( 'cats.html', 'cats/icon.svg' ) )
+    browser.open( running.url.replace( '/?', '/cats/icon.svg?' ) )
     browser.eval( 'localStorage.clear()' )
 
 alert = lambda f: f'{panel( f )}.classList.contains( "alert" )'

@@ -11,7 +11,7 @@ The name: each widget *cats* a source to the page, as in `csv-cat`, `cv-cat`, `i
 |---|---|
 | config, requests, polling, forms, alerts, settings | done |
 | all feed types: `text`, `csv`, `csv-table`, `graph`, `start_stop`, `image`, `stream`, `track`, `map` | done |
-| `cats-map.html` (port of `map.html`) | done |
+| `map.html` (port of the old `map.html`) | done |
 | last seen values if connection is lost | done |
 | drag and drop, resize, save layout | done |
 | layouts: views and refresh settings, names, export and import, shared default | done |
@@ -20,7 +20,7 @@ The name: each widget *cats* a source to the page, as in `csv-cat`, `cv-cat`, `i
 
 ## try it
 
-Tutorial: [getting started](tutorials/getting_started.md). Or run an example:
+Tutorial: [getting started](doc/getting-started.md). Or run an example:
 
     examples/run text
     examples/run forms 8080
@@ -31,8 +31,9 @@ No installation is needed, only python3 and `snark-webframes`.
 
     cmake -Dsnark_build_web=ON -Dsnark_build_web_cats=ON ...
 
-`snark_build_web_cats` is off by default. `cats.html`, `cats-map.html`, and the directory `cats` go to `snark_web_feeds_dir` (default: `/var/www/html/feeds`),
-next to the old pages, which are not affected. Open `http://<host>/feeds/cats.html` or `http://<host>/feeds/cats.html?config=config/<name>.json`.
+`snark_build_web_cats` is off by default. `index.html`, `map.html`, and the directory `cats` go to `snark_web_cats_dir` (default: `/var/www/html/cats`).
+The old pages in `snark_web_feeds_dir` are not affected; `config` directories are separate.
+Do not install both into the same directory: web servers usually prefer `index.html` to `index.php`, i.e. cats would replace the old page (`map.html` would be overwritten, too); cmake reports an error. Open `http://<host>/cats/` or `http://<host>/cats/?config=config/<name>.json`.
 Any static web server will do, including `python3 -m http.server`; pages have to be served over http, since modules do not load from `file://`.
 
 ## test
@@ -52,8 +53,8 @@ Each subdirectory with file `expected` is a suite, run by `comma-test-run`:
 - `behaviour`: config, page, polling, commands, settings, examples (also with the actual `snark-webframes`), lost connection etc: mostly differences from the old frontend
 - `feeds`: feed types
 - `layouts`: drag and drop, saved layouts
-- `tutorials`: runs the snippets of `tutorials/*.md` with the actual `snark-webframes`, `io-publish`, and `websocketd`, as a reader would, except that ports are its own and the map needs no internet.
-  Screenshots are not compared; if the page looks different, retake them: `tutorials/record` (all, about 8 minutes) or e.g. `tutorials/record lost phone`.
+- `doc`: runs the snippets of `doc/*.md` with the actual `snark-webframes`, `io-publish`, and `websocketd`, as a reader would, except that ports are its own and the map needs no internet.
+  Screenshots are not compared; if the page looks different, retake them: `doc/record` (all, about 8 minutes) or e.g. `doc/record lost phone`.
   Language of a snippet matters: in section `getting started`, `bash` is run as it is; `json` is feeds to add to `backend.json` (if there is `command`) or `frontend.json`; `plaintext`: terminal commands and illustrations.
   In section `widgets`, each `json` is shown on the page, with `plaintext` as the reply of the backend; documented defaults are compared with the code; options that are not documented fail the test.
   The page is in gitlab flavoured markdown and has to work in gitlab wiki: e.g. no relative links to files of the project, no empty table cells, no html; table of contents is written by hand, and tested.
@@ -212,7 +213,7 @@ Shared default, optional: put an exported file next to the config, e.g. `config/
 - Base layer: `image`, if given; otherwise `tiles` (optional new key, url template, in `map` or at the top level); otherwise Bing, if a key is given; otherwise OpenStreetMap, with a note if `Aerial` is requested: it has no aerial imagery.
 - Tiles need internet, unless `tiles` is a local server. Without them, points are still shown.
 - Image is shown fully; it used to be zoomed in.
-- `cats-map.html`: same query and config as `map.html`; layers are reordered by buttons; zooms to the whole layer, both ways; layers load in any order.
+- `map.html`: same query and config as in the old frontend; layers are reordered by buttons; zooms to the whole layer, both ways; layers load in any order.
 
 ### browser storage
 

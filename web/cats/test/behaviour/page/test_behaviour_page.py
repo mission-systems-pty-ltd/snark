@@ -18,7 +18,7 @@ def test_switches_config( browser, site, backend, show ):
     backend.requests.clear()
     time.sleep( 0.5 )
     assert backend.requests == [] # the old frontend kept polling
-    browser.open( site.url( 'cats.html' ) ) # last config is remembered
+    browser.open( site.url() ) # last config is remembered
     browser.wait( f'{output( "other" )} == "ok"' )
 
 def test_query_selects_config( browser, site, backend, show ):
@@ -31,11 +31,11 @@ def test_query_selects_config( browser, site, backend, show ):
     ( { 'feeds': {} }, 'please specify either host or port' ) ] )
 def test_bad_config( browser, site, content, expected ):
     site.configure( 'web.frontend.json', content )
-    browser.open( site.url( 'cats.html' ) )
+    browser.open( site.url() )
     assert expected in browser.wait( 'document.querySelector( ".panel" )?.textContent' )
 
 def test_missing_config( browser, site ):
-    browser.open( site.url( 'cats.html?config=config/none.json' ) )
+    browser.open( site.url( '?config=config/none.json' ) )
     assert 'error reading config/none.json' in browser.wait( 'document.querySelector( ".panel" )?.textContent' )
 
 def test_bad_feed_does_not_affect_others( browser, backend, show ):
@@ -64,7 +64,7 @@ def test_works_at_custom_path( browser, site, backend ):
     link = site.directory / 'my/path'
     if not link.exists(): link.symlink_to( site.directory )
     site.configure( 'web.frontend.json', { 'host': f'127.0.0.1:{backend.port}', 'feeds': { 'f': text() } } )
-    browser.open( site.url( 'my/path/cats.html' ) )
+    browser.open( site.url( 'my/path/' ) )
     browser.wait( f'{output( "f" )} == "ok"' )
 
 @pytest.mark.parametrize( 'width, expected', [ ( None, 400 ), ( 600, 600 ) ] )
@@ -79,7 +79,7 @@ def test_says_if_not_loaded( browser, site, backend, name, broken ): # otherwise
     directory = site.directory / f'broken-{name}'
     if not directory.exists(): shutil.copytree( root / 'frontend', directory )
     if name: ( directory / 'cats/js' / name ).unlink( missing_ok=True )
-    browser.navigate( site.url( f'broken-{name}/cats.html' ) )
+    browser.navigate( site.url( f'broken-{name}/' ) )
     browser.wait( f'document.getElementById( "load-error" ).hidden != {json.dumps( broken )}' )
     time.sleep( 0.2 )
     assert browser.eval( 'document.getElementById( "load-error" ).hidden' ) != broken

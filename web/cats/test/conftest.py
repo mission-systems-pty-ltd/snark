@@ -2,7 +2,7 @@ import pathlib, signal, sys
 import pytest
 
 here = pathlib.Path( __file__ ).resolve().parent
-sys.path[:0] = [ str( here ), str( here / 'compatibility' ), str( here / 'tutorials' ) ]
+sys.path[:0] = [ str( here ), str( here / 'compatibility' ), str( here / 'doc' ) ]
 pytest.register_assert_rewrite( 'check' )
 import driver, servers
 

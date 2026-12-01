@@ -4,7 +4,7 @@ import json, os, pathlib, re, shutil, signal, socket, subprocess, sys, time, url
 import driver
 
 root = pathlib.Path( __file__ ).resolve().parents[2]
-directory = root / 'tutorials'
+directory = root / 'doc'
 
 ports = { 'webframes': 7000, 'web': 8080, 'video': 8888, 'sensor': 4567 } # as in the text
 required = [ 'bash', 'io-publish', 'name-value-convert', 'setsid', 'snark-webframes', 'websocketd' ]
@@ -115,4 +115,4 @@ class tutorial:
     extra = {}
 
     @property
-    def url( self ): return self.localise( re.search( r'<(http://localhost:8080/cats.html[^>]*)>', self.text )[1] )
+    def url( self ): return self.localise( re.search( r'<(http://localhost:8080/\?config=[^>]*)>', self.text )[1] )

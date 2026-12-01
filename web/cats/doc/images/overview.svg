@@ -23,12 +23,12 @@
         <text x="455" y="403">websocketd, port 8888</text>
         <text x="860" y="243" text-anchor="middle">data</text>
     </g>
-    <text x="145" y="125" text-anchor="middle">cats.html</text>
+    <text x="145" y="125" text-anchor="middle">cats</text>
     <g text-anchor="middle">
         <g fill="#1f2123"><rect x="60" y="150" width="80" height="40" rx="5"/><rect x="150" y="150" width="80" height="40" rx="5"/><rect x="60" y="200" width="80" height="40" rx="5"/><rect x="150" y="200" width="80" height="40" rx="5"/><rect x="60" y="250" width="170" height="90" rx="5"/><rect x="60" y="350" width="170" height="90" rx="5"/></g>
         <g fill="#bcdefa"><text x="100" y="175">battery</text><text x="190" y="175">motors</text><text x="100" y="225">arm</text><text x="190" y="225">log</text><text x="145" y="300">camera</text><text x="145" y="400">video</text></g>
     </g>
-    <text x="455" y="128">the page: cats.html</text>
+    <text x="455" y="128">the page: cats</text>
     <text x="455" y="150">frontend configuration: config/*.json</text>
     <text x="455" y="172" fill="#5d6c78">what to show and how</text>
     <text x="455" y="268">backend configuration: backend.json</text>

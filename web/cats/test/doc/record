@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-'''take screenshots for tutorials/getting_started.md from the running tutorial; requires chrome, internet (map), and free ports 7000, 8080, 8888, 4567; takes about 8 minutes
+'''take screenshots for doc/getting-started.md from the running tutorial; requires chrome, internet (map), and free ports 7000, 8080, 8888, 4567; takes about 8 minutes
 usage: record [<picture>...], e.g. record lost phone; default: all'''
 
 import base64, json, pathlib, shutil, socket, subprocess, sys, tempfile, time
@@ -18,7 +18,7 @@ panel = lambda f: f'document.querySelector( \'[data-feed="{f}"]\' )'
 volts = f'parseFloat( {panel( "battery" )}.querySelector( ".graph-text" ).textContent )'
 
 with tempfile.TemporaryDirectory() as work:
-    tutorial, browser = t.tutorial( 'getting_started.md', work, own_ports=False ), None
+    tutorial, browser = t.tutorial( 'getting-started.md', work, own_ports=False ), None
     feeds = [ 'clock', 'temperature', 'messages', 'log', 'battery', 'motors', 'arm', 'camera', 'position', 'gps', 'video' ]
 
     def show( *paths, width=1200, height=900, wait=2 ):

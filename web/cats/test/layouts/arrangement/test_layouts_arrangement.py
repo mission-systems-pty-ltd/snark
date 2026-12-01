@@ -167,7 +167,7 @@ def test_layout_is_per_config( browser, site, backend, show ):
     drag( browser, 'a', 200, 300 )
     press( browser, 'save' )
     site.configure( 'b.json', { 'host': f'127.0.0.1:{backend.port}', 'feeds': four } )
-    browser.open( site.url( 'cats.html?config=config/b.json' ) )
+    browser.open( site.url( '?config=config/b.json' ) )
     assert ready( browser ) == before
 
 def test_narrower_window_loses_nothing( browser, backend, show ):

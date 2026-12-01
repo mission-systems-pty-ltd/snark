@@ -18,7 +18,7 @@ def comparable( feeds, browser ): # pixels were recorded in chrome, other browse
 def names( suite ): return [ name for name in cases.cases if cases.suite( name ) == suite ]
 
 def check( name, browser, site, backend ):
-    actual = cases.replay( browser, 'cats', 'cats.html', site, backend, cases.cases[name] )
+    actual = cases.replay( browser, 'cats', '', site, backend, cases.cases[name] )
     assert len( actual ) == len( expected['cases'][name] )
     for i, ( a, e ) in enumerate( zip( actual, expected['cases'][name] ) ):
         assert a['requests'] == e['requests'], f'step {i}'

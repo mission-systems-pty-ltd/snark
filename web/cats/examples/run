@@ -17,7 +17,7 @@ for p in $port 7000; do ss -ltnH "sport = :$p" | grep -q . && die "port $p is al
 site=$( mktemp -d ) || die "failed to create temporary directory"
 pids=()
 trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$site"' EXIT
-ln -s "$here/../frontend/cats.html" "$here/../frontend/cats" "$site/" || die "failed to set up $site"
+ln -s "$here/../frontend/index.html" "$here/../frontend/cats" "$site/" || die "failed to set up $site"
 mkdir "$site/config" "$site/examples"
 cp "$here/$example/frontend.json" "$site/config/$example.json"
 [[ ! -f "$here/$example/image.svg" ]] || sed 's/SECONDS//' "$here/$example/image.svg" > "$site/examples/image.svg"
@@ -26,6 +26,6 @@ if [[ -x "$here/$example/frames" ]]; then
     if type -p websocketd >/dev/null; then websocketd --port=8888 "$here/$example/frames" & pids+=( $! )
     else say "websocketd not found, streams will not work; see http://websocketd.com"; fi
 fi
-say "open http://localhost:$port/cats.html?config=config/$example.json"
+say "open http://localhost:$port/?config=config/$example.json"
 say "press ctrl+c to stop"
 cd "$here/$example" && snark-webframes --config=backend.json --port=7000 --host=localhost --verbose

@@ -16,7 +16,7 @@ def test_example( browser, site, backend, directory ):
     for path, config in frontend['feeds'].items(): backend.responses[path] = { 'start_stop': '{}', 'track': '1,1', 'map': '1,1' }.get( config.get( 'type' ), 'ok\n' )
     ( site.directory / 'examples' ).mkdir( exist_ok=True )
     if ( directory / 'image.svg' ).exists(): shutil.copy( directory / 'image.svg', site.directory / 'examples' )
-    browser.open( site.url( 'cats.html' ) )
+    browser.open( site.url() )
     paths = browser.wait( '[ ...document.querySelectorAll( ".panel" ) ].map( p => p.dataset.feed )' )
     errors = browser.eval( '[ ...document.querySelectorAll( ".panel > .body > .error:not([hidden])" ) ].map( e => e.textContent )' )
     assert errors == []
@@ -55,7 +55,7 @@ def test_snark_webframes( browser, site, tmp_path ):
     with webframes( tmp_path ) as port:
         feeds = { 'cat': text( form={ 'fields': { 'hello': 'world', 'n': 234, 'flag': True }, 'buttons': { 'names': [ 'go' ] } } ), 'fail': text( form=form ), 'a/b': text() }
         site.configure( 'web.frontend.json', { 'host': f'localhost:{port}', 'feeds': feeds } )
-        browser.open( site.url( 'cats.html' ) )
+        browser.open( site.url() )
         browser.wait( f'{output( "a/b" )} == "nested"' )
         click( browser, 'cat', 'go' )
         assert browser.wait( output( 'cat' ) ).split( '\n' ) == [ 'web/feeds/command=go', 'hello=world', 'n=234', 'flag=true' ]

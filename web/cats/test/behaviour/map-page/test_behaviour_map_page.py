@@ -1,4 +1,4 @@
-'''cats-map.html'''
+'''map.html'''
 
 import struct
 from common import *
@@ -17,7 +17,7 @@ def open_map( browser, site, backend ):
         site.configure( 'i.svg', svg() )
         site.configure( 'i.svgw', '0.0025\n0\n0\n-0.0033333\n151\n-33\n' )
         site.configure( 'map.json', { 'tiles': tile( site ), **( config or {} ) } )
-        browser.open( site.url( 'cats-map.html?' + '&'.join( f'{k}={urllib.parse.quote( v )}' for k, vs in query.items() for v in ( vs if isinstance( vs, list ) else [ vs ] ) ) ) )
+        browser.open( site.url( 'map.html?' + '&'.join( f'{k}={urllib.parse.quote( v )}' for k, vs in query.items() for v in ( vs if isinstance( vs, list ) else [ vs ] ) ) ) )
         browser.wait( f'!!{page_map}', 15 )
     return f
 

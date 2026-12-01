@@ -1,4 +1,10 @@
-# same variable and default as in web/feeds: cats.html lives next to the pages it replaces and shares their config directory
-SET( snark_web_feeds_dir "/var/www/html/feeds" CACHE STRING "web server directory to install snark web feeds frontend" )
-INSTALL( DIRECTORY frontend/ DESTINATION ${snark_web_feeds_dir} USE_SOURCE_PERMISSIONS )
-INSTALL( CODE "EXECUTE_PROCESS( COMMAND mkdir -p ${snark_web_feeds_dir}/config )" )
+SET( snark_web_cats_dir "/var/www/html/cats" CACHE STRING "web server directory to install snark web cats frontend" )
+IF( snark_build_web_feeds )
+    GET_FILENAME_COMPONENT( snark_web_cats_path "${snark_web_cats_dir}" ABSOLUTE )
+    GET_FILENAME_COMPONENT( snark_web_feeds_path "${snark_web_feeds_dir}" ABSOLUTE )
+    IF( snark_web_cats_path STREQUAL snark_web_feeds_path ) # web servers usually prefer index.html to index.php, and both have map.html
+        MESSAGE( FATAL_ERROR "snark_web_cats_dir and snark_web_feeds_dir have to be different; got: '${snark_web_cats_dir}'" )
+    ENDIF()
+ENDIF()
+INSTALL( DIRECTORY frontend/ DESTINATION ${snark_web_cats_dir} USE_SOURCE_PERMISSIONS )
+INSTALL( CODE "EXECUTE_PROCESS( COMMAND mkdir -p ${snark_web_cats_dir}/config )" )
