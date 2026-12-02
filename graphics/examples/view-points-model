@@ -1,0 +1,102 @@
+#!/bin/bash
+
+# x,y,z in north-east-down frame, i.e. x forward, y right, z down; the vehicle stands on the z=0 plane
+# body and cabin are boxes, wheels are cylinders with n-gon caps; quad and n-gon faces are fine, they get triangulated on loading
+function vehicle-obj()
+{
+    awk 'function box( x0, y0, z0, x1, y1, z1,    b )
+         {
+             b = nv
+             printf( "v %g %g %g\nv %g %g %g\nv %g %g %g\nv %g %g %g\n", x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0 )
+             printf( "v %g %g %g\nv %g %g %g\nv %g %g %g\nv %g %g %g\n", x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1 )
+             nv += 8
+             printf( "f %d %d %d %d\nf %d %d %d %d\n", b+1, b+2, b+3, b+4, b+5, b+8, b+7, b+6 )
+             printf( "f %d %d %d %d\nf %d %d %d %d\n", b+1, b+5, b+6, b+2, b+2, b+6, b+7, b+3 )
+             printf( "f %d %d %d %d\nf %d %d %d %d\n", b+3, b+7, b+8, b+4, b+4, b+8, b+5, b+1 )
+         }
+         function wheel( x, y, z, r, w, n,    b, i, a )
+         {
+             b = nv
+             for( i = 0; i < n; ++i ) { a = 2 * pi * i / n; printf( "v %g %g %g\nv %g %g %g\n", x + r * cos( a ), y - w / 2, z + r * sin( a ), x + r * cos( a ), y + w / 2, z + r * sin( a ) ) }
+             nv += 2 * n
+             for( i = 0; i < n; ++i ) { printf( "f %d %d %d %d\n", b + 2 * i + 1, b + 2 * ( ( i + 1 ) % n ) + 1, b + 2 * ( ( i + 1 ) % n ) + 2, b + 2 * i + 2 ) }
+             printf( "f" ); for( i = 0; i < n; ++i ) { printf( " %d", b + 2 * i + 1 ) }; printf( "\n" )
+             printf( "f" ); for( i = n - 1; i >= 0; --i ) { printf( " %d", b + 2 * i + 2 ) }; printf( "\n" )
+         }
+         BEGIN {
+             pi = atan2( 0, -1 )
+             box( -1.2, -0.6, -1.0, 1.2, 0.6, -0.3 )   # body
+             box( -0.9, -0.5, -1.6, 0.3, 0.5, -1.0 )   # cabin
+             box( 1.2, -0.15, -0.8, 1.6, 0.15, -0.6 )  # bumper, shows where the front is
+             wheel( 0.8, -0.7, -0.35, 0.35, 0.25, 24 )
+             wheel( 0.8, 0.7, -0.35, 0.35, 0.25, 24 )
+             wheel( -0.8, -0.7, -0.35, 0.35, 0.25, 24 )
+             wheel( -0.8, 0.7, -0.35, 0.35, 0.25, 24 )
+         }' < /dev/null
+}
+
+function cone-stl()
+{
+    awk 'function facet( x0, y0, z0, x1, y1, z1, x2, y2, z2,    nx, ny, nz, l )
+         {
+             nx = ( y1 - y0 ) * ( z2 - z0 ) - ( z1 - z0 ) * ( y2 - y0 )
+             ny = ( z1 - z0 ) * ( x2 - x0 ) - ( x1 - x0 ) * ( z2 - z0 )
+             nz = ( x1 - x0 ) * ( y2 - y0 ) - ( y1 - y0 ) * ( x2 - x0 )
+             l = sqrt( nx * nx + ny * ny + nz * nz )
+             printf( "facet normal %g %g %g\nouter loop\nvertex %g %g %g\nvertex %g %g %g\nvertex %g %g %g\nendloop\nendfacet\n", nx / l, ny / l, nz / l, x0, y0, z0, x1, y1, z1, x2, y2, z2 )
+         }
+         BEGIN {
+             pi = atan2( 0, -1 ); n = 48; r = 1.2; h = 5
+             print "solid cone"
+             for( i = 0; i < n; ++i )
+             {
+                 a = 2 * pi * i / n; b = 2 * pi * ( i + 1 ) / n
+                 facet( 0, 0, -h, r * cos( b ), r * sin( b ), 0, r * cos( a ), r * sin( a ), 0 )
+                 facet( 0, 0, 0, r * cos( a ), r * sin( a ), 0, r * cos( b ), r * sin( b ), 0 )
+             }
+             print "endsolid cone"
+         }' < /dev/null
+}
+
+function grid()
+{
+    local points=$( csv-paste 'line-number;shape=25,25' value=0 --head 625 | csv-eval --fields x,y 'x-=12;y-=12' )
+    echo "$points" | points-join --min-radius 0.1 --radius 1.1 <( echo "$points" ) --all
+}
+
+# t,x,y,z,roll,pitch,yaw, where t is pose number: drive counter-clockwise (seen from above) in a circle around the cone
+# - csv-paste: pose number t, range, bearing (as pose number), elevation, roll, pitch, yaw
+# - csv-eval: scale bearing to radians, set yaw tangent to the circle (csv-paste line-number takes only integer steps)
+# - points-to-cartesian: replace range, bearing, elevation with x,y,z in place
+function vehicle-poses()
+{
+    local n=400 laps=20 radius=7
+    csv-paste line-number value=$radius line-number value=0,0,0,0 --head $(( n * laps )) \
+        | csv-eval --fields t,,b,,,,yaw "b=-2*pi*b/$n;yaw=b-pi/2" --flush \
+        | points-to-cartesian --fields ,r,b,e
+}
+
+function timed-vehicle-poses() { vehicle-poses | csv-time --from seconds | csv-play --speed 20 --quiet; }
+
+function view()
+{
+    dir=$( mktemp -d ) || exit 1
+    trap "rm -rf $dir" EXIT
+    vehicle-obj > $dir/vehicle.obj
+    cone-stl > $dir/cone.stl
+    timed-vehicle-poses \
+        | view-points   --scene-center 0,0,-1 \
+                        --camera-position=-16,-12,-10,0,-0.4,0.64 \
+                        --window-geometry=0,0,1800,1200 \
+                        <( grid )";colour=grey;shape=line;title=grid" \
+                        <( echo 0,0,0,0,0,0 )";shape=$dir/cone.stl;title=cone" \
+                        <( echo -8,2,-5,0,0,0 )";shape=$dir/cone.stl;colour=red;flip;title=cone flipped" \
+                        <( echo 8,2,-4,3.14159265358979,0,0 )";shape=$dir/cone.stl;colour=magenta;scale=0.8;title=cone upside down" \
+                        <( echo -2,-5,0,0,0,0 )";shape=$dir/cone.stl;colour=green;scale=0.5;title=cone scaled" \
+                        "-;shape=$dir/vehicle.obj;fields=t,x,y,z,roll,pitch,yaw;colour=orange;title=vehicle"
+}
+
+what="$1"
+[[ -n "$what" ]] || { echo "usage: $0 view; for more try: $0 vehicle-obj|cone-stl|grid|view" >&2; exit 1; }
+type -p "$what" || { echo "$0: expected vehicle-obj|cone-stl|grid|view; got: '$what'" >&2; exit 1; }
+"$what"

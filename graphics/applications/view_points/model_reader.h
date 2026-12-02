@@ -19,8 +19,8 @@ namespace snark { namespace graphics { namespace view {
 struct model_options
 {
     std::string filename;
-    bool flip;
-    double scale;
+    bool flip{false};
+    double scale{1};
     model_options() : flip( false ), scale( 1.0 ) {}
 };
 
@@ -61,7 +61,8 @@ class model_reader : public Reader
         const std::string m_file;
         bool m_flip;
         double scale_;
-        const colored* colored_;
+        const colored* colored_{nullptr};
+        bool _has_colour{false}; // colour given on command line or in input fields
 };
 
 } } } // namespace snark { namespace graphics { namespace view {

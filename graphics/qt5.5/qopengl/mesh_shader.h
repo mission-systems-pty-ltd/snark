@@ -8,50 +8,25 @@
 #include <QOpenGLFunctions>
 #include <QOpenGLBuffer>
 #include <QOpenGLVertexArrayObject>
-#include <QOpenGLFramebufferObject>
 #include <vector>
 #include <memory>
-#include <QPainter>
+#include <QMatrix4x4>
 #include <QQuaternion>
+#include <QVector3D>
+#include <QVector4D>
 #include <Eigen/Core>
-#include <assimp/scene.h>
-
-/*
- * TODO
- *  rename model* to mesh*, except for model importer
- *  add subclass model_mesh for rendering assimp model
- *      if possible, use pointer to vertex,normal etc directly and avoid copying or storing duplicate
- *          in that case importer is lifetime part of model
- *          rename model importer to model which also implements rendering?
-*/
 
 namespace snark { namespace graphics { namespace qopengl {
 
-typedef aiVector3D mesh_vertex_t;
-
-/// model vertex has a 3d point and its normalized texture position
-struct mesh_data
+/// model vertex: position and normal, as uploaded to the vertex buffer
+struct mesh_vertex_t
 {
-    Eigen::Vector3f* vertices{nullptr};
-    Eigen::Vector3f* normals{nullptr};
-    unsigned size{0};
-    unsigned int* faces{nullptr};
-    unsigned faces_size{0};
-    //Eigen::Vector2f texture_coords
-//     model_vertex(float x,float y,float z,float ox,float oy);
-    // material index?
+    QVector3D position;
+    QVector3D normal;
+    mesh_vertex_t() = default;
+    mesh_vertex_t( const QVector3D& position, const QVector3D& normal ): position( position ), normal( normal ) {}
 };
-/*
- * x mesh_data -> mesh
- * x mesh -> model
- * x mesh_shader -> model_shader
- * x each model has one transform and multiple meshes
- * x each mesh has one material? -> material should go with vertex data
- *          that wouldn't work, 
- *      alt1 -> bind and run program for each transform
- *      alt2 -> one transform per mesh; user updates all meshes (may have their own node structure)
- *      *** alt3 -> apply transform to shader only, good trick for now! one shader per part if necessary as we need one reader to get pos,ori anyway
- */
+
 /// a mesh paints vertices, normals and one material
 /// each model consists of one or more meshes
 /// todo? something like:
@@ -69,24 +44,27 @@ class mesh : protected QOpenGLFunctions
 public:
     mesh();
     virtual ~mesh();
-    bool visible;
-    void update( const mesh_vertex_t* data, unsigned size );
-    
-//     material m;
-    
+    bool visible{true};
+
+    /// set mesh data; gl context should be current
+    /// @param primitive GL_POINTS, GL_LINES, or GL_TRIANGLES
+    /// @param indices vertex indices of points, lines, or triangles
+    void update( const std::vector< mesh_vertex_t >& vertices, const std::vector< GLuint >& indices, GLenum primitive );
+
+    GLenum primitive() const { return _primitive; }
+
     void init();
     void paint();
     void destroy();
-    
-    QOpenGLVertexArrayObject vao;
-    QOpenGLBuffer vbo;
-    
-    unsigned size;
-    
+
 protected:
     friend class mesh_shader;
-    bool _initialised;
-//     std::unique_ptr<QOpenGLFramebufferObject> fbo;
+    QOpenGLVertexArrayObject _vao;
+    QOpenGLBuffer _vbo{QOpenGLBuffer::VertexBuffer};
+    QOpenGLBuffer _ibo{QOpenGLBuffer::IndexBuffer};
+    GLsizei _size{0}; // number of indices
+    GLenum _primitive{GL_TRIANGLES};
+    bool _initialised{false};
 };
 
 /// mesh shader only keeps list of meshes to issue init and paint commands
@@ -100,21 +78,30 @@ public:
     std::vector< std::unique_ptr< mesh > > meshes; // std::vector< std::shared_ptr< mesh > > meshes;
     bool visible{true};
 
+    QVector4D color{0.75, 0.75, 0.75, 1}; // rgba, 0 to 1
+
     /// model to scene transform: translate to position, rotate by orientation, then flip around x axis (if required), then scale
+    static QMatrix4x4 transform( const Eigen::Vector3d& position, const QQuaternion& orientation, double scale = 1, bool flip = false );
+
+    /// set model to scene transform, see transform()
     void update_transform( const Eigen::Vector3d& position, const QQuaternion& orientation, double scale = 1, bool flip = false );
 
 protected:
     friend class widget;
     QOpenGLShaderProgram program;
-    int view_transform_location;
-//     int sampler_location;
-    int model_transform_location;
+    int view_transform_location{-1};
+    int model_transform_location{-1};
+    int normal_transform_location{-1};
+    int color_location{-1};
+    int lit_location{-1};
     QMatrix4x4 model_transform;
-    
-    //GL context should be set by caller (i.e. gl_widget)
-    virtual void init();    //create texture buffer
-    virtual void paint(const QMatrix4x4& transform_matrix, const QSize& size);
-    virtual void destroy();   //destroy buffer
+
+    // gl context should be current, i.e. set by caller (i.e. widget)
+    virtual void init();
+    /// @param transform_matrix scene to clip coordinates, i.e. projection * view
+    /// @param view_matrix scene to camera coordinates, used for lighting: the light comes from the camera
+    virtual void paint( const QMatrix4x4& transform_matrix, const QMatrix4x4& view_matrix );
+    virtual void destroy();
 };
 
 } } } // namespace snark { namespace graphics { namespace qopengl {

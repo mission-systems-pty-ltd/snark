@@ -208,10 +208,10 @@ usage: view-points [<options>] [<filenames>]"
         "\n                                   or --shape=triangle --fields=,,corners[0]/x,,corners[0]/y,,corners[0]/z,,,,corners[1],,,corners[2],,, etc"
         "\n                                   default fields: corners"
         //qt55_unsupported_marker_start
-        "\n                     model file ( obj, ply... )>[;<options>]: e.g. --shape=vehicle.obj"
-#if Qt3D_VERSION>=2
-        "\n                          ATTENTION: implementation in progress; currently shows only vertices, use at your own risk..."
-#endif
+        "\n                     <model file>[;<options>]: cad model, e.g. --shape=vehicle.obj"
+        "\n                          the model is drawn at each pose of the input stream, default fields: x,y,z,roll,pitch,yaw"
+        "\n                          model file formats: those supported by assimp, e.g. obj, stl, ply, off, 3ds, dae, gltf, glb, fbx"
+        "\n                          colour: --colour, or colour from input fields, e.g. id; default: grey"
         "\n                          <options>"
         "\n                              flip: flip the model around the x-axis"
         "\n                              scale=<value>: resize model, e.g. show model half-size: scale=0.5"
@@ -421,10 +421,10 @@ usage: view-points [<options>] [<filenames>]"
         "\n    view multiple files with titles"
         "\n        view-points \"raw.csv;colour=0:20;title=raw\" \"partitioned.csv;fields=x,y,z,id;point-size=2;title=partitioned\""
         "\n"
-        qt55_unsupported_marker_start
         "\n    view a cad model"
-        "\n        echo \"0,0,0\" | view-points --shape /usr/local/etc/segway.shrimp.obj --z-is-up --orthographic"
-        qt55_unsupported_marker_end
+        "\n        echo 0,0,0,0,0,0 | view-points --shape vehicle.obj --colour orange"
+        "\n        cat poses.csv | view-points '-;shape=vehicle.obj;colour=orange'"
+        "\n        see also: snark/graphics/examples/view-points-model"
         "\n"
         "\n    use stdin as the primary source for scene radius:"
         "\n        cat xyz.csv | view-points \"-\" scan.csv"
@@ -713,7 +713,7 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
     }
     else
     {
-        if( param.options.fields == "" ) { param.options.fields="point,orientation"; param.options.full_xpath = true; }
+        if( param.options.fields == "" ) { param.options.fields="point,roll,pitch,yaw"; param.options.full_xpath = true; } // PointWithId has roll, pitch, yaw at the top level, i.e. "orientation" would not read them
 #if Qt3D_VERSION==1
         auto image_options = make_image_options< snark::graphics::view::texture_reader::image_options >( shape );
 #elif Qt3D_VERSION>=2
@@ -726,11 +726,6 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
             if( !boost::filesystem::exists( m.filename ) ) { COMMA_THROW( comma::exception, "file does not exist: " << m.filename ); }
             std::unique_ptr< snark::graphics::view::Reader > reader( new snark::graphics::view::model_reader( param, m, colored, label ) );
             reader->show( show );
-            std::cerr << "view-points: cad model support for qt 5.5+ " << Qt3D_VERSION << ": in progress; currently shows only vertices; use at your own risk" << std::endl;
-//#if Qt3D_VERSION>=2
-//            std::cerr << "view-points: cad models are not supported yet for qt 5.5+ " << Qt3D_VERSION << " yet; todo" << std::endl;
-//            exit(1);
-//#endif
             return reader;
         }
         else

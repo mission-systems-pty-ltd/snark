@@ -23,6 +23,7 @@ model_reader::model_reader( const reader_parameters& params
     , m_flip( mo.flip )
     , scale_( mo.scale )
     , colored_( c )
+    , _has_colour( has_color || options.has_some_of_fields( "id,scalar,r,g,b,a" ) )
 {
 #if Qt3D_VERSION>=2
     model.load( m_file ); // load here rather than in start(), which is called from initializeGL(), where exceptions would crash on unwinding through qt
@@ -47,7 +48,21 @@ void model_reader::start()
     m_thread.reset( new boost::thread( boost::bind( &Reader::read, boost::ref( *this ) ) ) );
 }
 
-std::size_t model_reader::update( const Eigen::Vector3d& offset ) { return update_point( offset ) ? 1 : 0; }
+std::size_t model_reader::update( const Eigen::Vector3d& offset )
+{
+    if( !update_point( offset ) ) { return 0; }
+#if Qt3D_VERSION>=2
+    const QMatrix4x4& t = snark::graphics::qopengl::mesh_shader::transform( m_translation - offset, m_quaternion, scale_, m_flip );
+    const auto& e = model.extents();
+    for( unsigned int i = 0; i < 8; ++i ) // scene extents: hull of model bounding box corners in all poses so far
+    {
+        const QVector3D& c = t.map( QVector3D( ( i & 1 ? e.max() : e.min() ).x(), ( i & 2 ? e.max() : e.min() ).y(), ( i & 4 ? e.max() : e.min() ).z() ) );
+        const Eigen::Vector3f p( c.x(), c.y(), c.z() );
+        m_extents = m_extents ? m_extents->hull( p ) : snark::math::closed_interval< float, 3 >( p );
+    }
+#endif
+    return 1;
+}
 
 bool model_reader::empty() const { return !m_point; }
 
@@ -79,6 +94,11 @@ void model_reader::update_view()
     model.update_view();
     model.mesh_shader->update_transform( m_translation - m_offset, m_quaternion, scale_, m_flip ); // m_quaternion, not m_orientation: it is updated together with m_translation
     model.mesh_shader->visible = m_show;
+    if( _has_colour ) // colour from command line or from the input stream, e.g. per id; otherwise default grey
+    {
+        boost::mutex::scoped_lock lock( m_mutex );
+        model.mesh_shader->color = QVector4D( m_color.rgba[0], m_color.rgba[1], m_color.rgba[2], m_color.rgba[3] );
+    }
 }
 #endif
 

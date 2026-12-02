@@ -15,41 +15,73 @@ model::model(): _scene( nullptr ) {}
 // - https://www.linkedin.com/pulse/3d-visualisation-using-qt3d-part-1-guido-piasenza/
 void model::load( const std::string& file_name )
 {
-    // aiProcess_PreTransformVertices: apply node transforms to vertices, otherwise parts of multi-part models end up in wrong places
-    _scene = _importer.ReadFile( file_name, aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_JoinIdenticalVertices | aiProcess_SortByPType | aiProcess_PreTransformVertices );
-    if( !_scene || _scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE ) { COMMA_THROW_BRIEF( comma::exception, "failed to import model file: " << file_name << ": " << _importer.GetErrorString() ); }
+    // aiProcess_SortByPType: each mesh has only one primitive type: points, lines, or triangles
+    // node transforms are applied in make_meshes() rather than with aiProcess_PreTransformVertices, which drops point clouds, e.g. ply without faces
+    _scene = _importer.ReadFile( file_name, aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_JoinIdenticalVertices | aiProcess_SortByPType );
+    if( !_scene || _scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !_scene->mRootNode ) { COMMA_THROW_BRIEF( comma::exception, "failed to import model file: " << file_name << ": " << _importer.GetErrorString() ); }
+    _meshes.clear();
+    _extents = snark::math::closed_interval< float, 3 >();
+    _collect_meshes( _scene->mRootNode, aiMatrix4x4() );
+    for( const auto& m: _meshes )
+    {
+        for( unsigned int j = 0; j < m.first->mNumVertices; ++j )
+        {
+            const aiVector3D& v = m.second * m.first->mVertices[j];
+            _extents.set_hull( Eigen::Vector3f( v.x, v.y, v.z ) );
+        }
+    }
+    if( !_extents ) { COMMA_THROW_BRIEF( comma::exception, "model file has no vertices: " << file_name ); }
+}
+
+void model::_collect_meshes( const aiNode* node, const aiMatrix4x4& parent )
+{
+    const aiMatrix4x4& t = parent * node->mTransformation;
+    for( unsigned int i = 0; i < node->mNumMeshes; ++i ) { _meshes.push_back( std::make_pair( _scene->mMeshes[ node->mMeshes[i] ], t ) ); }
+    for( unsigned int i = 0; i < node->mNumChildren; ++i ) { _collect_meshes( node->mChildren[i], t ); }
 }
 
 void model::make_meshes( mesh_shader& shader )
 {
     COMMA_ASSERT( _scene, "scene is null" );
-    COMMA_ASSERT( _scene->mMeshes, "scene meshes pointer is null" );
-    //std::cerr<<"model::make_meshes " << _scene->mNumMeshes << std::endl;
-    node_make_meshes( _scene->mRootNode, shader );
-    //std::cerr << "model::make_meshes" << std::endl;
-}
-
-void model::node_make_meshes( aiNode* node, mesh_shader& shader )
-{
-    COMMA_ASSERT( node, "node is null" );
-    for( unsigned int i = 0; i < node->mNumMeshes; ++i )
+    for( const auto& p: _meshes ) // the same mesh may be used by several nodes, e.g. wheels of a vehicle
     {
-        aiMesh* mm = _scene->mMeshes[ node->mMeshes[i] ];
-        COMMA_ASSERT( mm,"mesh is null" );
-        COMMA_ASSERT( mm->mVertices, "mesh vertices pointer is null" );
-        shader.meshes.push_back( std::unique_ptr< qopengl::mesh >( new qopengl::mesh() ) );
-        shader.meshes.back()->update( mm->mVertices, mm->mNumVertices );
-        //std::cout.write( ( const char* )( data ), size * sizeof( mesh_vertex_t ) );
-        //std::cout.write( ( const char* )( data ), size * sizeof( mesh_vertex_t ) );
-        // for( unsigned int i = 0; i < mm->mNumFaces; ++i )
-        // {
-        //     const auto& f = mm->mFaces[i];
-        //     COMMA_ASSERT( f.mNumIndices == 3, "face " << i << ": expected 3 indices; got: " << f.mNumIndices );
-        //     std::cout.write( ( const char* )( f.mIndices ), f.mNumIndices * sizeof( int ) );
-        // }
-        //std::cout.flush();
+        const aiMesh* m = p.first;
+        const aiMatrix4x4& t = p.second;
+        aiMatrix3x3 normal_transform = aiMatrix3x3( t ).Inverse().Transpose();
+        unsigned int n; // number of indices per face
+        GLenum primitive;
+        switch( m->mPrimitiveTypes & ( aiPrimitiveType_POINT | aiPrimitiveType_LINE | aiPrimitiveType_TRIANGLE | aiPrimitiveType_POLYGON ) ) // e.g. obj triangulated quads also have aiPrimitiveType_NGONEncodingFlag set
+        {
+            case aiPrimitiveType_POINT: n = 1; primitive = GL_POINTS; break;
+            case aiPrimitiveType_LINE: n = 2; primitive = GL_LINES; break;
+            case aiPrimitiveType_TRIANGLE: n = 3; primitive = GL_TRIANGLES; break;
+            default: continue; // polygons should not happen after aiProcess_Triangulate
+        }
+        std::vector< mesh_vertex_t > vertices( m->mNumVertices );
+        for( unsigned int j = 0; j < m->mNumVertices; ++j )
+        {
+            const aiVector3D& v = t * m->mVertices[j];
+            vertices[j].position = QVector3D( v.x, v.y, v.z );
+            if( m->mNormals ) { aiVector3D w = normal_transform * m->mNormals[j]; w.Normalize(); vertices[j].normal = QVector3D( w.x, w.y, w.z ); }
+        }
+        std::vector< GLuint > indices;
+        if( m->mNumFaces == 0 && primitive == GL_POINTS ) // point cloud, e.g. ply without faces
+        {
+            indices.resize( m->mNumVertices );
+            for( unsigned int j = 0; j < m->mNumVertices; ++j ) { indices[j] = j; }
+        }
+        else
+        {
+            indices.reserve( m->mNumFaces * n );
+            for( unsigned int j = 0; j < m->mNumFaces; ++j )
+            {
+                const aiFace& f = m->mFaces[j];
+                if( f.mNumIndices == n ) { indices.insert( indices.end(), f.mIndices, f.mIndices + n ); }
+            }
+        }
+        shader.meshes.push_back( std::unique_ptr< qopengl::mesh >( new qopengl::mesh ) );
+        shader.meshes.back()->update( vertices, indices, primitive );
     }
-    for( unsigned int j = 0; j < node->mNumChildren; ++j ) { node_make_meshes( node->mChildren[j], shader ); }
 }
 
 void model::debug()

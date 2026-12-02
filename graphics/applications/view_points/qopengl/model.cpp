@@ -15,7 +15,12 @@ void model::add_shaders( snark::graphics::qopengl::viewer_base* viewer_base )
     viewer_base->add_mesh_shader( mesh_shader );
 }
 
-void model::update_view() { if( mesh_shader->meshes.empty() ) { _model.make_meshes( *mesh_shader ); } }
+void model::update_view()
+{
+    if( _meshes_made ) { return; }
+    _model.make_meshes( *mesh_shader );
+    _meshes_made = true;
+}
      
 } } } } // namespace snark { namespace graphics { namespace view { namespace qopengl {
     

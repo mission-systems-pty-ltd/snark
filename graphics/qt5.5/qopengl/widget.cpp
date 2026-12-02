@@ -144,7 +144,7 @@ void widget::paintGL()
     const auto& t = _camera.transform();
     for( auto& i : label_shaders ) { i->paint( t, size() ); }
     for( auto& i : texture_shaders ) { i->paint( t, size() ); }
-    for( auto& i : mesh_shaders ) { i->paint( t, size() ); }
+    for( auto& i : mesh_shaders ) { i->paint( t, _camera.camera * _camera.world ); }
     painter.endNativePainting();
     painter.setPen( Qt::gray );
     painter.setFont( QFont( "Arial", 10 ));

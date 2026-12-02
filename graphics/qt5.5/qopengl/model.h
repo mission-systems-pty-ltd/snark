@@ -7,6 +7,9 @@
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include <utility>
+#include <vector>
+#include "../../../math/interval.h"
 #include "mesh_shader.h"
 
 namespace snark { namespace graphics { namespace qopengl {
@@ -25,18 +28,20 @@ public:
     /// load model from file
     void load( const std::string& file_name );
     
-    /// creates meshes from model and adds them to shader
+    /// creates meshes from model and adds them to shader; gl context should be current
     void make_meshes( mesh_shader& shader );
-    
-    void node_make_meshes( aiNode* node,mesh_shader& shader );
-    
+
+    /// bounding box of all vertices in model coordinates
+    const snark::math::closed_interval< float, 3 >& extents() const { return _extents; }
+
     void debug();
-    
-//     std::vector<int> vertex;
-    
+
 protected:
     Assimp::Importer _importer;
     const aiScene* _scene;
+    snark::math::closed_interval< float, 3 > _extents;
+    std::vector< std::pair< const aiMesh*, aiMatrix4x4 > > _meshes; // meshes with their node transforms, i.e. model coordinates
+    void _collect_meshes( const aiNode* node, const aiMatrix4x4& parent );
 };
     
 } } } // namespace snark { namespace graphics { namespace qopengl {
