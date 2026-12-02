@@ -2,6 +2,7 @@
 
 /// @author Vsevolod Vlaskine, Cedric Wohlleber
 
+#include <sstream>
 #include "reader.h"
 #include <Eigen/Geometry>
 #include <comma/string/split.h>
@@ -49,7 +50,9 @@ bool Reader::show() const { return m_show; }
 void Reader::read()
 {
     for( ; !m_shutdown && read_once(); ++m_num_points );
-    std::cerr << "view-points: end of \"" << title << "\" (" << options.filename << "); read " << m_num_points << " record(s)" << std::endl;
+    std::ostringstream oss; // single write, since e.g. several --grid readers end at once
+    oss << "view-points: end of \"" << title << "\" (" << options.filename << "); read " << m_num_points << " record(s)" << std::endl;
+    std::cerr << oss.str() << std::flush;
     m_shutdown = true;
     if( m_pass_through ) { std::cout.flush(); close( STDOUT_FILENO ); } // this probably shouldn't be here, but shutdown() is never called, so it can't be there.
 }

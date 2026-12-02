@@ -159,12 +159,6 @@ function mountain-ppm()
          function clip( v ) { return v < 0 ? 0 : v > 255 ? 255 : v }' < /dev/null
 }
 
-function grid()
-{
-    local points=$( csv-paste 'line-number;shape=25,25' value=0 --head 625 | csv-eval --fields x,y 'x-=12;y-=12' )
-    echo "$points" | points-join --min-radius 0.1 --radius 1.1 <( echo "$points" ) --all
-}
-
 function vehicle-poses()
 {
     local n=400 laps=20 radius=7
@@ -190,7 +184,7 @@ function view()
         | view-points   --scene-center 0,0,-1 \
                         --camera-position=-6,-30,-10,0,-0.22,1.41 \
                         --window-geometry=0,0,1800,1200 \
-                        <( grid )";colour=grey;shape=line;title=grid" \
+                        <( echo 0,0,0,0,0,0 )";shape=grid;extents=-12,-12,-6,12,12,0;colour=grey;title=grid" \
                         <( echo 0,26,0,0,0,-1.5707963 )";shape=$dir/mountain.obj;title=mountain (textured)" \
                         <( echo 0,0,0,0,0,0 )";shape=$dir/cone.stl;title=cone" \
                         <( echo -8,2,-5,0,0,0 )";shape=$dir/cone.stl;colour=red;flip;title=cone flipped" \
@@ -202,6 +196,6 @@ function view()
 }
 
 what="$1"
-[[ -n "$what" ]] || { echo "usage: $0 view; for implementation details, try: $0 vehicle-obj|vehicle-mtl|cone-stl|cone-ply|mountain-obj|mountain-mtl|mountain-ppm|grid|view" >&2; exit 1; }
-type -p "$what" || { echo "$0: expected vehicle-obj|vehicle-mtl|cone-stl|cone-ply|mountain-obj|mountain-mtl|mountain-ppm|grid|view; got: '$what'" >&2; exit 1; }
+[[ -n "$what" ]] || { echo "usage: $0 view; for implementation details, try: $0 vehicle-obj|vehicle-mtl|cone-stl|cone-ply|mountain-obj|mountain-mtl|mountain-ppm|view" >&2; exit 1; }
+type -p "$what" || { echo "$0: expected vehicle-obj|vehicle-mtl|cone-stl|cone-ply|mountain-obj|mountain-mtl|mountain-ppm|view; got: '$what'" >&2; exit 1; }
 "$what"

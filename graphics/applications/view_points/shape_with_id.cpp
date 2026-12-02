@@ -2,6 +2,9 @@
 
 /// @author Vsevolod Vlaskine, Cedric Wohlleber
 
+#include <algorithm>
+#include <cmath>
+#include <sstream>
 #include "shape_with_id.h"
 
 namespace snark { namespace graphics { namespace view {
@@ -95,6 +98,78 @@ void shape_traits< axis >::update( shape_reader_base& reader, const ShapeWithId<
     reader.add_label( label_t( p + offset, color, reader.axis_labels()[2] ), s.block );
     reader.extent_hull( pos.cast< float >() );
     reader.extent_hull( p.cast< float >() );
+}
+
+static std::vector< double > multiples( double min, double max, double resolution ) // multiples of resolution in [min,max]
+{
+    std::vector< double > v;
+    for( double k = std::ceil( min / resolution - 1e-9 ); k * resolution <= max + resolution * 1e-9; k += 1 ) { v.push_back( k * resolution ); }
+    return v;
+}
+
+std::vector< double > grid::lines( unsigned int i ) const
+{
+    std::vector< double > v{ min[i] };
+    for( double x: multiples( min[i], max[i], resolution ) ) { if( x > v.back() + resolution * 1e-9 ) { v.push_back( x ); } }
+    if( max[i] > v.back() + resolution * 1e-9 ) { v.push_back( max[i] ); }
+    return v;
+}
+
+std::vector< double > grid::notches() const
+{
+    std::vector< double > v;
+    for( double z: multiples( min.z(), max.z(), resolution ) ) { if( std::abs( z ) > resolution * 1e-9 ) { v.push_back( z ); } }
+    return v;
+}
+
+std::vector< double > grid::labelled( unsigned int i ) const
+{
+    const std::vector< double >& m = multiples( min[i], max[i], resolution );
+    const long step = std::max( 1L, long( std::ceil( m.size() / 20. ) ) ); // label every step-th multiple, if too many
+    std::vector< double > v;
+    for( double x: m ) { long k = std::lround( x / resolution ); if( k != 0 && k % step == 0 ) { v.push_back( x ); } }
+    return v;
+}
+
+void shape_traits< grid >::update( shape_reader_base& reader, const ShapeWithId< grid >& s, const Eigen::Vector3d& offset )
+{
+    const grid& g = s.shape;
+    const Eigen::Vector3d& pos = g.position - offset;
+    const Eigen::Matrix3d& r = rotation_matrix::rotation( g.orientation );
+    auto line = [&]( const Eigen::Vector3d& a, const Eigen::Vector3d& b )
+    {
+        const Eigen::Vector3d& p = pos + r * a;
+        const Eigen::Vector3d& q = pos + r * b;
+        reader.add_vertex( vertex_t( p, s.color ), s.block );
+        reader.add_vertex( vertex_t( q, s.color ), s.block );
+        reader.extent_hull( p.cast< float >() );
+        reader.extent_hull( q.cast< float >() );
+    };
+    auto label = [&]( const Eigen::Vector3d& a, const std::string& text, unsigned int font_size ) { reader.add_label( label_t( pos + r * a + offset, s.color, text, font_size ), s.block ); }; // label offset is subtracted later, see shape_traits< axis >::update()
+    auto text = []( double x ) { std::ostringstream oss; oss << x; return oss.str(); };
+    const unsigned int letter_font_size = std::max( 8u, reader.font_size * 4 / 5 );
+    const unsigned int number_font_size = std::max( 8u, reader.font_size * 2 / 3 );
+    const double h = g.resolution * 0.1; // notch half-length
+    const double margin = g.resolution * 0.6; // axis letters beyond axis ends, clear of the last coordinate label
+    for( double x: g.lines( 0 ) ) { line( Eigen::Vector3d( x, g.min.y(), 0 ), Eigen::Vector3d( x, g.max.y(), 0 ) ); }
+    for( double y: g.lines( 1 ) ) { line( Eigen::Vector3d( g.min.x(), y, 0 ), Eigen::Vector3d( g.max.x(), y, 0 ) ); }
+    const double x0 = std::max( g.min.x(), std::min( 0., g.max.x() ) ); // x and y axes: through origin or, if origin outside of grid, along nearest edge
+    const double y0 = std::max( g.min.y(), std::min( 0., g.max.y() ) );
+    label( Eigen::Vector3d( g.max.x() + margin, y0, 0 ), "x", letter_font_size );
+    label( Eigen::Vector3d( x0, g.max.y() + margin, 0 ), "y", letter_font_size );
+    for( double x: g.labelled( 0 ) ) { label( Eigen::Vector3d( x, y0 + h, 0 ), text( x ), number_font_size ); }
+    for( double y: g.labelled( 1 ) ) { label( Eigen::Vector3d( x0 + h, y, 0 ), text( y ), number_font_size ); }
+    if( !g.axis ) { return; }
+    const double top = g.min.z() < 0 ? g.min.z() - 2 * h : g.min.z(); // extend axis beyond last notch, unless the end is at the grid plane
+    const double bottom = g.max.z() > 0 ? g.max.z() + 2 * h : g.max.z();
+    line( Eigen::Vector3d( 0, 0, top ), Eigen::Vector3d( 0, 0, bottom ) );
+    for( double z: g.notches() )
+    {
+        line( Eigen::Vector3d( -h, 0, z ), Eigen::Vector3d( h, 0, z ) );
+        line( Eigen::Vector3d( 0, -h, z ), Eigen::Vector3d( 0, h, z ) );
+    }
+    for( double z: g.labelled( 2 ) ) { label( Eigen::Vector3d( h, h, z ), text( z ), number_font_size ); }
+    label( Eigen::Vector3d( 0, 0, top - margin ), "z", letter_font_size ); // at the top, i.e. towards negative z
 }
 
 } } } // namespace snark { namespace graphics { namespace view {

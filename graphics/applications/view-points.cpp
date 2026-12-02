@@ -168,7 +168,12 @@ usage: view-points [<options>] [<filenames>]"
         "\n    --no-stdin: do not read from stdin"
         "\n    --pass-through,--pass; pass input data to stdout"
         "\n    --point-size,--weight <point size>: default: 1"
-        "\n    --shape <shape>: point, extents, line, label; default: point"
+        "\n    --grid[=<options>]: convenience option: draw grid without input stream; can be given multiple times"
+        "\n        <options>: same as for --shape=grid, e.g. resolution, extents, no-axis, colour, title, plus:"
+        "\n            pose=<x>,<y>,<z>[,<roll>,<pitch>,<yaw>]: grid pose; default: 0,0,0,0,0,0"
+        "\n        e.g: --grid=\"resolution=0.5;extents=10,10,5;colour=grey;pose=0,0,1,0,0,0.5\""
+        "\n        same as: <( echo 0,0,1,0,0,0.5 )\";shape=grid;resolution=0.5;extents=10,10,5;colour=grey\""
+        "\n    --shape <shape>: point, extents, line, label, grid, etc (see below); default: point"
         "\n                     arc: e.g: --shape=arc --fields=,,begin,end,centre,"
         "\n                               or: --shape=arc --fields=,,begin,middle,end,,,"
         "\n                                   where 'begin' and 'end' are x,y,z points"
@@ -186,6 +191,19 @@ usage: view-points [<options>] [<filenames>]"
 #endif
         "\n                                        by default each axis is painted with different colors x:red y:green z:blue; unless"
         "\n                                        if --color option exists or any of id or scalar fields are present it will use the normal coloring for all axis lines"
+        "\n                     grid: grid in x,y plane with vertical axis with notches through its origin, e.g. for situational awareness"
+        "\n                           e.g: <( echo 0,0,0,0,0,0 )\";shape=grid;resolution=0.5;extents=10,10,5;color=grey\""
+        "\n                           default fields: position,orientation, same as for axis, i.e. x,y,z,roll,pitch,yaw"
+        "\n                           options: as command line options and/or in each stream (without -- prefix)"
+        "\n                               --resolution=<metres>: grid line and notch spacing; default: 1"
+        "\n                               --extents=<x>,<y>,<z>: grid size, centred at grid origin; default: 10,10,10"
+        "\n                               --extents=<min/x>,<min/y>,<min/z>,<max/x>,<max/y>,<max/z>: grid extents relative to grid origin"
+        "\n                               --no-axis: do not draw vertical axis"
+        "\n                               --size=<n>: number of grids to keep; default: 1, i.e. show the grid at the latest pose"
+        "\n                           grid lines are drawn at multiples of resolution and at extents; x, y axes labelled at their positive ends;"
+        "\n                           vertical axis labelled z at its top, i.e. at negative z; coordinates labelled along x, y, z axes"
+        "\n                           (if too many, only every n-th, about 20 per axis)"
+        "\n                           see also: --grid"
         "\n                     ellipse: e.g. --shape=ellipse --fields=,,center,orientation,minor,major,"
         "\n                                  default fields:center/x,center/y,center/z,roll,pitch,yaw,minor,major"
         "\n                                  orientation: roll,pitch,yaw; default: in x,y plane"
@@ -592,10 +610,65 @@ static std::size_t estimated_number_of_records( const comma::csv::options& csv )
     return n;
 }
 
+// grid options from command line and/or stream properties, the latter take precedence
+static snark::graphics::view::grid make_grid( const comma::command_line_options& options, const std::string& properties )
+{
+    comma::name_value::map m( properties, "filename", ';', '=' );
+    snark::graphics::view::grid g;
+    g.resolution = m.value( "resolution", options.value( "--resolution", 1. ) );
+    COMMA_ASSERT_BRIEF( g.resolution > 0, "shape=grid: expected positive resolution, got: " << g.resolution );
+    const std::vector< double >& e = comma::split_as< double >( m.value< std::string >( "extents", options.value< std::string >( "--extents", "10,10,10" ) ), ',' );
+    if( e.size() == 3 ) { g.max = Eigen::Vector3d( e[0], e[1], e[2] ) / 2; g.min = -g.max; }
+    else if( e.size() == 6 ) { g.min = Eigen::Vector3d( e[0], e[1], e[2] ); g.max = Eigen::Vector3d( e[3], e[4], e[5] ); }
+    else { COMMA_THROW_BRIEF( comma::exception, "shape=grid: expected extents as <x>,<y>,<z> or <min/x>,<min/y>,<min/z>,<max/x>,<max/y>,<max/z>; got: " << e.size() << " value(s)" ); }
+    COMMA_ASSERT_BRIEF( g.min.x() <= g.max.x() && g.min.y() <= g.max.y() && g.min.z() <= g.max.z(), "shape=grid: expected extents min <= max" );
+    g.axis = !m.exists( "no-axis" ) && !options.exists( "--no-axis" );
+    COMMA_ASSERT_BRIEF( g.lines( 0 ).size() + g.lines( 1 ).size() <= 10000, "shape=grid: too many grid lines (" << g.lines( 0 ).size() + g.lines( 1 ).size() << "); check resolution and extents" );
+    COMMA_ASSERT_BRIEF( !g.axis || g.notches().size() <= 10000, "shape=grid: too many vertical axis notches (" << g.notches().size() << "); check resolution and extents, or use no-axis" );
+    if( m.exists( "pose" ) ) // for --grid
+    {
+        const std::vector< double >& p = comma::split_as< double >( m.value< std::string >( "pose" ), ',' );
+        COMMA_ASSERT_BRIEF( p.size() == 3 || p.size() == 6, "--grid: expected pose as <x>,<y>,<z> or <x>,<y>,<z>,<roll>,<pitch>,<yaw>; got: " << p.size() << " value(s)" );
+        g.position = Eigen::Vector3d( p[0], p[1], p[2] );
+        if( p.size() == 6 ) { g.orientation = snark::roll_pitch_yaw( p[3], p[4], p[5] ); }
+    }
+    return g;
+}
+
+// --grid and --grid=<options>, parsed by hand, since bare --grid would take the next argument as its value
+static std::vector< std::string > grid_options( int argc, char** argv )
+{
+    std::vector< std::string > v;
+    for( int i = 1; i < argc; ++i )
+    {
+        const std::string a = argv[i];
+        if( a == "--grid" ) { v.push_back( "" ); }
+        else if( a.substr( 0, 7 ) == "--grid=" ) { v.push_back( a.substr( 7 ) ); }
+    }
+    return v;
+}
+
+std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::command_line_options& options, const comma::csv::options& csv_options, const std::string& properties );
+
+// --grid: same as <( echo <pose> )";shape=grid;<options>", but without input stream
+static std::unique_ptr< snark::graphics::view::Reader > make_grid_reader( const comma::command_line_options& options, const comma::csv::options& csv_options, const std::string& grid_options )
+{
+    comma::name_value::map m( grid_options, ';', '=' );
+    COMMA_ASSERT_BRIEF( !m.exists( "shape" ) && !m.exists( "fields" ) && !m.exists( "binary" ) && !m.exists( "size" ), "--grid: expected grid options; got: '" << grid_options << "'" );
+    std::string properties = "/dev/null;shape=grid";
+    if( !m.exists( "title" ) ) { properties += ";title=grid"; }
+    if( !grid_options.empty() ) { properties += ";" + grid_options; }
+    std::unique_ptr< snark::graphics::view::Reader > reader = make_reader( options, csv_options, properties );
+    auto r = dynamic_cast< snark::graphics::view::shape_reader< snark::graphics::view::grid >* >( reader.get() );
+    COMMA_ASSERT( r, "--grid: expected grid reader" );
+    r->sample_only();
+    return reader;
+}
+
 // quick and dirty, todo: a proper structure, as well as a visitor for command line options
 std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::command_line_options& options
                                                             , const comma::csv::options& csv_options
-                                                            , const std::string& properties = "" )
+                                                            , const std::string& properties )
 {
     QColor background_color( QColor( QString( options.value< std::string >( "--background-colour", "#000000" ).c_str() ) ) );
     std::string color = options.value< std::string >( "--color,--colour,-c", "" );
@@ -614,6 +687,7 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
                                                           , options.exists( "--colour,--color,-c" )
                                                           , options.value< unsigned int>( "--font-size", 16 )
                                                           , options.exists( "--flush" ) );
+    bool size_explicit = options.exists( "--size" );
     if( !properties.empty() )
     {
         comma::name_value::parser name_value( "filename", ';', '=', false );
@@ -622,6 +696,7 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
         comma::name_value::map m( properties, "filename", ';', '=' );
         shape = m.value( "shape", shape );
         param.size = m.value( "size", param.size );
+        size_explicit = size_explicit || m.exists( "size" );
         if( param.size == 0 ) { param.size = estimated_number_of_records( param.options ); }
         param.point_size = m.value( "point-size", param.point_size );
         param.point_size = m.value( "weight", param.point_size );
@@ -645,6 +720,7 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
         if( data_passed_through ) { COMMA_THROW( comma::exception, "only one input stream can be given \"pass-through\" option" ); }
         data_passed_through = true;
     }
+    if( shape == "grid" && !size_explicit ) { param.size = 1; } // usually just one grid
     if( param.size == 0 ) { param.size = shape == "point" ? 2000000 : 10000; }
     if( param.title == "none" ) { param.title = ""; }
     if( !show ) { std::cerr << "view-points: " << ( param.title.empty() ? param.options.filename : param.title )<< " will be hidden on startup; tick the box next to the name to make it visible" << std::endl; }
@@ -705,7 +781,7 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
     {
         if( param.options.fields == "" ) { param.options.fields="corners"; }
     }
-    else if( shape == "axis" || shape == "axes" )
+    else if( shape == "axis" || shape == "axes" || shape == "grid" )
     {
         if( param.options.fields.empty() ) { param.options.fields="position,orientation"; }
         std::vector< std::string > v = comma::split( param.options.fields, ',' );
@@ -799,6 +875,12 @@ std::unique_ptr< snark::graphics::view::Reader > make_reader( const comma::comma
         reader->show( show );
         return reader;
     }
+    else if( shape == "grid" )
+    {
+        std::unique_ptr< snark::graphics::view::Reader > reader( new snark::graphics::view::shape_reader< snark::graphics::view::grid >( param, colored, label, make_grid( options, properties ) ) );
+        reader->show( show );
+        return reader;
+    }
     COMMA_THROW( comma::exception, "expected shape, got \"" << shape << "\"" ); // never here
 }
 
@@ -826,7 +908,7 @@ int main( int argc, char** argv )
         if( options.exists( "--version" ) ) { version(); exit( 0 ); }
         if( !options.exists( "--window-wayland,--wayland" ) ) { snark::wayland::use_permissive_window_management(); }
         comma::csv::options csv_options( argc, argv, "", false );
-        std::vector< std::string > properties = options.unnamed( "--full-screen,--maximize,--z-is-up,--orthographic,--ortho,--flush,--no-stdin,--output-camera-config,--output-camera,--output-camera-position,--pass-through,--pass,--exit-on-end-of-input,--fill,--hide-file-panel,--hide-file-panel-fields,--hide-fields,--window-wayland,--wayland", "-[^;].*" );
+        std::vector< std::string > properties = options.unnamed( "--full-screen,--maximize,--z-is-up,--orthographic,--ortho,--flush,--no-stdin,--output-camera-config,--output-camera,--output-camera-position,--pass-through,--pass,--exit-on-end-of-input,--fill,--hide-file-panel,--hide-file-panel-fields,--hide-fields,--window-wayland,--wayland,--no-axis,--grid", "-[^;].*" );
         snark::graphics::view::color_t  background_color( QColor( QString( options.value< std::string >( "--background-colour,--background-color", "#000000" ).c_str() ) ) );
         boost::optional< comma::csv::options > camera_csv;
         boost::optional< Eigen::Vector3d > camera_position;
@@ -900,10 +982,11 @@ int main( int argc, char** argv )
             if( comma::split( property, ';' )[0] == "-" ) { stdin_explicitly_defined = true; }
             controller->add( make_reader( options, csv_options, property ) );
         }
+        for( const auto& g: grid_options( argc, argv ) ) { controller->add( make_grid_reader( options, csv_options, g ) ); }
         if( !stdin_explicitly_defined && !options.exists( "--no-stdin" ) && !camera_position_from_stdin )
         {
             csv_options.filename = "-";
-            controller->add( make_reader( options, csv_options ) );
+            controller->add( make_reader( options, csv_options, "" ) );
         }
         if( data_passed_through )
         {

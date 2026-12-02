@@ -34,6 +34,7 @@ class shape_reader : public shape_reader_base
         void render( Viewer& viewer, QGLPainter *painter = NULL );
         #endif
         bool empty() const;
+        void sample_only() { _sample_only = true; } // show sample once instead of reading input stream, e.g. for --grid
 
 #if Qt3D_VERSION>=2
 public:
@@ -55,6 +56,8 @@ private:
         boost::scoped_ptr< comma::csv::passed< ShapeWithId< S > > > m_passed;
         ShapeWithId< S > sample_;
         grouping< vertex_t > _grouping;
+        bool _sample_only{false};
+        bool _sample_done{false};
 };
 
 #if Qt3D_VERSION>=2
@@ -92,7 +95,7 @@ template< typename S, typename How > inline void shape_reader< S, How >::update_
     {
         if( !_labels.values()[i].text.empty() )
         {
-            label_shader->labels.push_back( std::shared_ptr< snark::graphics::qopengl::label >( new snark::graphics::qopengl::text_label( _labels.values()[i].position - m_offset, _labels.values()[i].text, _labels.values()[i].color, this->font_size ) ) );
+            label_shader->labels.push_back( std::shared_ptr< snark::graphics::qopengl::label >( new snark::graphics::qopengl::text_label( _labels.values()[i].position - m_offset, _labels.values()[i].text, _labels.values()[i].color, ( _labels.values()[i].font_size ? _labels.values()[i].font_size : this->font_size ) ) ) );
         }
     }
     if( !m_label.empty() ) // todo! push once! no point to push it back all the time!
@@ -106,7 +109,7 @@ template< typename S, typename How > inline void shape_reader< S, How >::update_
 
 template< typename S, typename How >
 inline shape_reader< S, How >::shape_reader( const reader_parameters& params, colored* c, const std::string& label, const S& sample  )
-    : shape_reader_base( params, c, label, shape_traits< S, How >::size, shape_traits< S, How >::labels_per_instance, is_grouped< How >::value )
+    : shape_reader_base( params, c, label, shape_size< S, How >::vertices( sample ), shape_size< S, How >::labels( sample ), is_grouped< How >::value )
     , sample_( sample )
 {
 }
@@ -184,6 +187,18 @@ inline bool shape_reader< S, How >::read_once()
 {
     try
     {
+        if( _sample_only )
+        {
+            if( _sample_done ) { return false; }
+            ShapeWithId< S > v = sample_;
+            v.color = m_colored->color( shape_traits< S, How >::center( v.shape ), v.id, v.scalar, v.color );
+            boost::mutex::scoped_lock lock( m_mutex );
+            m_deque.push_back( v );
+            m_point = shape_traits< S, How >::some_point( v.shape );
+            m_color = v.color;
+            _sample_done = true;
+            return true;
+        }
         if( !m_stream ) // quick and dirty: handle named pipes
         {
             if( !m_istream() )

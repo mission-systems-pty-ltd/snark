@@ -84,8 +84,9 @@ struct label_t
     Eigen::Vector3d position{0, 0, 0};
     color_t color;
     std::string text;
+    unsigned int font_size{0}; // 0: use font size of the reader
     label_t() {}
-    label_t( const Eigen::Vector3d& position, const color_t& color, const std::string& text ) : position( position ), color( color ), text( text ) { }
+    label_t( const Eigen::Vector3d& position, const color_t& color, const std::string& text, unsigned int font_size = 0 ) : position( position ), color( color ), text( text ), font_size( font_size ) { }
 };
 
 #if Qt3D_VERSION==1

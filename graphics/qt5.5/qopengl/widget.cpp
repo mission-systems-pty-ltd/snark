@@ -142,9 +142,9 @@ void widget::paintGL()
 
     program_->release();
     const auto& t = _camera.transform();
-    for( auto& i : label_shaders ) { i->paint( t, size() ); }
     for( auto& i : texture_shaders ) { i->paint( t, size() ); }
-    for( auto& i : mesh_shaders ) { i->paint( t, _camera.camera * _camera.world ); }
+    for( auto& i : mesh_shaders ) { i->paint( t, _camera.camera * _camera.world ); } // before labels: label quads write depth, which would hide models behind transparent parts of labels
+    for( auto& i : label_shaders ) { i->paint( t, size() ); }
     painter.endNativePainting();
     painter.setPen( Qt::gray );
     painter.setFont( QFont( "Arial", 10 ));

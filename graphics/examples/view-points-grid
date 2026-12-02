@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# view-points grids for situational awareness: shape=grid on a stream and --grid convenience option
+# x,y,z in north-east-down frame, i.e. x forward, y right, z down; vertical axes point up, i.e. towards negative z
+
+# drone flying circles at 3m height with a slight bank: t,x,y,z,roll,pitch,yaw
+function drone-poses()
+{
+    local n=200 laps=20 radius=6
+    csv-paste line-number value=0,0,-3,0.3,0,0 --head $(( n * laps )) \
+        | csv-eval --fields t,x,y,z,roll,pitch,yaw "x=$radius*cos(2*pi*t/$n);y=$radius*sin(2*pi*t/$n);yaw=2*pi*t/$n+pi/2" --flush
+}
+
+function timed-drone-poses() { drone-poses | csv-time --from seconds | csv-play --speed 20 --quiet; }
+
+# drone path, one lap
+function drone-path() { drone-poses | head -n 200 | cut -d, -f2-4; }
+
+function view()
+{
+    timed-drone-poses \
+        | view-points --window-geometry=0,0,1800,1200 \
+                      --camera-position=-22,-10,-12,0,-0.43,0.43 \
+                      --scene-radius=15 \
+                      --grid="extents=-10,-10,-6,10,10,0;colour=grey;title=ground: --grid, vertical axis up only" \
+                      --grid="pose=10,0,0,0,1.5707963,0;extents=0,-10,0,6,10,0;no-axis;colour=80,80,80;title=wall: --grid, pitched" \
+                      --grid="pose=-6,6,-2,0,0,0.785;extents=6,6,0;resolution=0.5;no-axis;colour=yellow;title=platform: --grid, raised, yawed, finer" \
+                      <( echo -5,-6,-1,0.3,0,0; echo 4,-7,-1,0,-0.3,0.5 )";shape=grid;size=2;extents=3,3,0;no-axis;colour=cyan;title=ramps: grid stream, 2 records" \
+                      <( drone-path )";fields=x,y,z;colour=green;point-size=3;title=drone path" \
+                      "-;shape=grid;fields=t,x,y,z,roll,pitch,yaw;extents=4,4,2;colour=magenta;title=drone frame: grid on stdin, moving"
+}
+
+what="$1"
+[[ -n "$what" ]] || { echo "usage: $0 view; for implementation details, try: $0 drone-poses|drone-path|view" >&2; exit 1; }
+type -p "$what" || { echo "$0: expected drone-poses|timed-drone-poses|drone-path|view; got: '$what'" >&2; exit 1; }
+"$what"

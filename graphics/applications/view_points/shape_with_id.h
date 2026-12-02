@@ -5,6 +5,7 @@
 #pragma once
 
 #include <array>
+#include <vector>
 #include <type_traits>
 #include <boost/array.hpp>
 #include <boost/optional.hpp>
@@ -71,6 +72,13 @@ template <> struct is_grouped< how_t::lines > { static const bool value = true; 
 template <> struct is_grouped< how_t::loop > { static const bool value = true; };
 
 template < class S, typename How = how_t::points > struct shape_traits; // quick and dirty
+
+/// number of vertices and labels per shape instance; specialise for shapes, whose size depends on their options, e.g. grid
+template < class S, typename How = how_t::points > struct shape_size
+{
+    static std::size_t vertices( const S& ) { return shape_traits< S, How >::size; }
+    static std::size_t labels( const S& ) { return shape_traits< S, How >::labels_per_instance; }
+};
 
 template <> struct shape_traits< snark::math::closed_interval< double, 3 > >
 {
@@ -429,6 +437,47 @@ template <> struct shape_traits< axis >
     static Eigen::Vector3d center( const axis& axis ) { return axis.position; }
 };
 
+/// grid in x,y plane with vertical axis through its origin, posed by position and orientation, see --shape=grid
+struct grid
+{
+    Eigen::Vector3d position{0, 0, 0};
+    snark::roll_pitch_yaw orientation;
+    // options: not read from input, since the number of vertices, i.e. reader buffer size, depends on them
+    double resolution{1};
+    Eigen::Vector3d min{-5, -5, -5};
+    Eigen::Vector3d max{5, 5, 5};
+    bool axis{true};
+    grid() : orientation( 0, 0, 0 ) {}
+    std::vector< double > lines( unsigned int i ) const; // coordinates of grid lines along x (i=0) or y (i=1): multiples of resolution, plus min and max
+    std::vector< double > notches() const; // coordinates of vertical axis notches: multiples of resolution except 0
+    std::vector< double > labelled( unsigned int i ) const; // coordinates of labels along x, y, or z: multiples of resolution except 0, thinned out to about 20
+    std::size_t vertices() const { return ( lines( 0 ).size() + lines( 1 ).size() ) * 2 + ( axis ? 2 + notches().size() * 4 : 0 ); }
+    std::size_t labels() const { return 1 + 3 + labelled( 0 ).size() + labelled( 1 ).size() + ( axis ? labelled( 2 ).size() : 0 ); } // instance label, x, y, z, coordinates
+};
+
+template <> struct shape_traits< grid >
+{
+    #if Qt3D_VERSION>=2
+    static shape_t* make_shape( const gl_parameters& gl ) { return new snark::graphics::qopengl::shapes::lines( gl.weight ); }
+    #endif
+
+    static void update( shape_reader_base& reader, const ShapeWithId< grid >& s, const Eigen::Vector3d& offset );
+
+    #if Qt3D_VERSION==1
+    static void draw( QGLPainter* painter, unsigned int size, bool fill ) { painter->draw( QGL::Lines, size ); }
+    #endif
+
+    static const Eigen::Vector3d& some_point( const grid& g ) { return g.position; }
+
+    static Eigen::Vector3d center( const grid& g ) { return g.position; }
+};
+
+template <> struct shape_size< grid, how_t::points >
+{
+    static std::size_t vertices( const grid& g ) { return g.vertices(); }
+    static std::size_t labels( const grid& g ) { return g.labels(); }
+};
+
 } } } // namespace snark { namespace graphics { namespace view {
 
 namespace comma { namespace visiting {
@@ -568,6 +617,24 @@ struct traits< snark::graphics::view::axis >
 
     template < typename Key, class Visitor >
     static void visit( Key, const snark::graphics::view::axis& p, Visitor& v )
+    {
+        v.apply( "position", p.position );
+        v.apply( "orientation", p.orientation );
+    }
+};
+
+template<>
+struct traits< snark::graphics::view::grid > // options (resolution, extents, axis) are not visited: they are the same for all records
+{
+    template < typename Key, class Visitor >
+    static void visit( Key, snark::graphics::view::grid& p, Visitor& v )
+    {
+        v.apply( "position", p.position );
+        v.apply( "orientation", p.orientation );
+    }
+
+    template < typename Key, class Visitor >
+    static void visit( Key, const snark::graphics::view::grid& p, Visitor& v )
     {
         v.apply( "position", p.position );
         v.apply( "orientation", p.orientation );
