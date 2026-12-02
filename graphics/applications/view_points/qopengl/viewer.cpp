@@ -38,6 +38,7 @@ template <> struct traits< snark::graphics::view::qopengl::viewer::grab::options
         v.apply( "cols", p.cols );
         v.apply( "rows", p.rows );
         v.apply( "on-change", p.on_change );
+        v.apply( "start", p.start );
         p.on_change = p.on_change || p.fps == 0;
     }
 
@@ -48,6 +49,7 @@ template <> struct traits< snark::graphics::view::qopengl::viewer::grab::options
         v.apply( "cols", p.cols );
         v.apply( "rows", p.rows );
         v.apply( "on-change", p.on_change );
+        v.apply( "start", p.start );
     }
 };
 
@@ -120,6 +122,8 @@ viewer::viewer( controller_base* handler
 void viewer::finalise()
 {
     if( _capture_on_exit ) { _save_screenshot( _capture_on_exit_filename ); }
+    if( _grab._options.start && !_grab_started && m_offset ) { _grab.toggle(); _grab_started = true; } // e.g. --exit-on-end-of-input: input ended before first paint
+    if( _grab ) { _grab.once( this, false ); } // last view, e.g. with all data loaded
 }
 
 viewer::~viewer() {}
@@ -147,6 +151,7 @@ void viewer::_on_camera_transition()
 void viewer::paintGL()
 {
     widget::paintGL();
+    if( _grab._options.start && !_grab_started && m_offset ) { _grab.toggle(); _grab_started = true; } // start grabbing once there is something to show
     _grab.once( this, true );
     if( output_camera_config && stdout_allowed ) { write_camera_config( std::cout, true, false ); }
     if( output_camera_position && stdout_allowed ) { write_camera_position_( std::cout, true ); }

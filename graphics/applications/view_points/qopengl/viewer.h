@@ -53,6 +53,7 @@ public:
                 unsigned int cols{0};
                 unsigned int rows{0};
                 bool on_change{false};
+                bool start{false}; // start grabbing on startup, without waiting for ctrl-p
                 options_t( const std::string& filename = "", unsigned int fps = 0, unsigned int cols = 0, unsigned int rows = 0, bool on_change = false ): filename( filename ), fps( fps ), cols( cols ), rows( rows ), on_change( on_change ) {}
             };
             grab( const grab::options_t& options = grab::options_t() ): _options( options ), _period( boost::posix_time::microseconds( options.fps > 0 ? 1000000 / options.fps : 0 ) ) {}
@@ -139,6 +140,7 @@ private:
     boost::optional< snark::graphics::qopengl::camera_transform > previous_camera_;
     void write_camera_position_( std::ostream& os, bool on_change = false );
     viewer::grab _grab;
+    bool _grab_started{false};
     viewer::camera::options _camera_options;
     bool _capture_on_exit{false};
     std::string _capture_on_exit_filename;
