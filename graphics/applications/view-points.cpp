@@ -850,7 +850,6 @@ int main( int argc, char** argv )
             if( !camera_position )
             {
                 comma::name_value::parser file_parser( "filename", ';', '=', false );
-                std::cerr << " parse " << position << std::endl;
                 camera_csv = file_parser.get< comma::csv::options >( position );
                 camera_csv->full_xpath = false;
                 if( camera_csv->fields.empty() ) { camera_csv->fields = "x,y,z,roll,pitch,yaw"; }
