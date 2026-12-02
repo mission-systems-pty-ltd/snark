@@ -83,7 +83,12 @@ static boost::optional< QVector4D > material_color( const aiMaterial* material )
     aiString name;
     material->Get( AI_MATKEY_NAME, name );
     aiColor4D c;
+
+    #ifdef AI_MATKEY_BASE_COLOR
     if( material->Get( AI_MATKEY_BASE_COLOR, c ) != AI_SUCCESS && material->Get( AI_MATKEY_COLOR_DIFFUSE, c ) != AI_SUCCESS ) { return boost::none; } // base colour: gltf
+    #else
+    if( material->Get( AI_MATKEY_COLOR_DIFFUSE, c ) != AI_SUCCESS ) { return boost::none; } // base colour: gltf
+    #endif
     if( std::string( name.C_Str() ) == AI_DEFAULT_MATERIAL_NAME ) { return boost::none; }
     if( name.length == 0 && c.r == 1 && c.g == 1 && c.b == 1 && c.a == 1 ) { return boost::none; }
     float opacity;
