@@ -12,6 +12,7 @@
 #include <vector>
 #include <memory>
 #include <QPainter>
+#include <QQuaternion>
 #include <Eigen/Core>
 #include <assimp/scene.h>
 
@@ -81,7 +82,6 @@ public:
     QOpenGLBuffer vbo;
     
     unsigned size;
-    unsigned faces_size;
     
 protected:
     friend class mesh_shader;
@@ -98,8 +98,10 @@ public:
     virtual ~mesh_shader();
     void clear();   //delete labels
     std::vector< std::unique_ptr< mesh > > meshes; // std::vector< std::shared_ptr< mesh > > meshes;
-    bool visible;
-    void update_transform(const Eigen::Vector3d& position,const Eigen::Vector3d& orientation);
+    bool visible{true};
+
+    /// model to scene transform: translate to position, rotate by orientation, then flip around x axis (if required), then scale
+    void update_transform( const Eigen::Vector3d& position, const QQuaternion& orientation, double scale = 1, bool flip = false );
 
 protected:
     friend class widget;

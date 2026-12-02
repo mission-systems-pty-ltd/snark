@@ -5,7 +5,6 @@
 #include <iostream>
 #include <QOpenGLPaintDevice>
 #include "mesh_shader.h"
-#include "../../../math/rotation_matrix.h"
 
 namespace snark { namespace graphics { namespace qopengl {
 
@@ -98,13 +97,13 @@ void mesh_shader::paint(const QMatrix4x4& transform_matrix, const QSize& size)
 
 void mesh_shader::destroy() { for( auto& i : meshes ) { i->destroy(); } }
 
-void mesh_shader::update_transform( const Eigen::Vector3d& position, const Eigen::Vector3d& orientation )
+void mesh_shader::update_transform( const Eigen::Vector3d& position, const QQuaternion& orientation, double scale, bool flip )
 {
-    //std::cerr<<"mesh_shader::update_transform"<<std::endl;
-    model_transform.setToIdentity();
-    const Eigen::Quaterniond& q=snark::rotation_matrix(orientation).quaternion();
-    model_transform.rotate(QQuaternion(q.w(),QVector3D(q.x(),q.y(),q.z())));
-    model_transform.translate(QVector3D(position.x(),position.y(),position.z()));
+    model_transform.setToIdentity(); // qt post-multiplies, i.e. the last operation below is applied to the model first
+    model_transform.translate( QVector3D( position.x(), position.y(), position.z() ) );
+    model_transform.rotate( orientation );
+    if( flip ) { model_transform.rotate( 180, 1, 0, 0 ); }
+    model_transform.scale( scale );
 }
 
 mesh::mesh() : visible( true ), size( 0 ), _initialised( false ) {}

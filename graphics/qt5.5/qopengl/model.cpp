@@ -15,11 +15,9 @@ model::model(): _scene( nullptr ) {}
 // - https://www.linkedin.com/pulse/3d-visualisation-using-qt3d-part-1-guido-piasenza/
 void model::load( const std::string& file_name )
 {
-//         aiSetImportPropertyInteger(props,AI_CONFIG_PP_SBP_REMOVE, aiPrimitiveType_LINE | aiPrimitiveType_POINT);
-//         aiProcess_PreTransformVertices | aiProcess_GenUVCoords | aiProcess_TransformUVCoords 
-    _scene = _importer.ReadFile( file_name, aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_JoinIdenticalVertices | aiProcess_SortByPType ); // aiProcess_CalcTangentSpace
-    if( !_scene || _scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE ) { COMMA_THROW( comma::exception, "failed to import model file: " << file_name ); }
-    debug();
+    // aiProcess_PreTransformVertices: apply node transforms to vertices, otherwise parts of multi-part models end up in wrong places
+    _scene = _importer.ReadFile( file_name, aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_JoinIdenticalVertices | aiProcess_SortByPType | aiProcess_PreTransformVertices );
+    if( !_scene || _scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE ) { COMMA_THROW_BRIEF( comma::exception, "failed to import model file: " << file_name << ": " << _importer.GetErrorString() ); }
 }
 
 void model::make_meshes( mesh_shader& shader )

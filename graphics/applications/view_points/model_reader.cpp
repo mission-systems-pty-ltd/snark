@@ -24,6 +24,9 @@ model_reader::model_reader( const reader_parameters& params
     , scale_( mo.scale )
     , colored_( c )
 {
+#if Qt3D_VERSION>=2
+    model.load( m_file ); // load here rather than in start(), which is called from initializeGL(), where exceptions would crash on unwinding through qt
+#endif
 }
 
 void model_reader::start()
@@ -40,8 +43,6 @@ void model_reader::start()
         if( !comma::math::equal( scale_, 1.0 ) ) { std::cerr << "view-points: warning: scale supported only for ply models; others: todo" << std::endl; }
         model.load( m_file );
     }
-#elif Qt3D_VERSION>=2
-    model.load( m_file );
 #endif
     m_thread.reset( new boost::thread( boost::bind( &Reader::read, boost::ref( *this ) ) ) );
 }
@@ -76,7 +77,7 @@ void model_reader::add_shaders( snark::graphics::qopengl::viewer_base* viewer_ba
 void model_reader::update_view()
 {
     model.update_view();
-    model.mesh_shader->update_transform( m_translation - m_offset, m_orientation ? *m_orientation : Eigen::Vector3d( 0, 0, 0 ) );
+    model.mesh_shader->update_transform( m_translation - m_offset, m_quaternion, scale_, m_flip ); // m_quaternion, not m_orientation: it is updated together with m_translation
     model.mesh_shader->visible = m_show;
 }
 #endif

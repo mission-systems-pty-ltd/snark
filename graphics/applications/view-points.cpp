@@ -214,7 +214,7 @@ usage: view-points [<options>] [<filenames>]"
 #endif
         "\n                          <options>"
         "\n                              flip: flip the model around the x-axis"
-        "\n                              scale=<value>: resize model (ply only, todo), e.g. show model half-size: scale=0.5"
+        "\n                              scale=<value>: resize model, e.g. show model half-size: scale=0.5"
         //qt55_unsupported_marker_end
         "\n                     <image file>[,<image options>]:<image file>[,<image options>]: show image, e.g. --shape=vehicle-lights-on.jpg:vehicle-lights-off.jpg"
         "\n                            <image file>: e.g. either: images/cat.png"
