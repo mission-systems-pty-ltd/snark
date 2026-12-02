@@ -162,7 +162,7 @@ cases = {
     'image-grid-labels': typed( 'image', 'image', { 'x': { 'min': 0, 'max': 8, 'step': 2 }, 'labels': { 'show': True }, 'grid_lines': { 'show': False }, 'x_offset': 20, 'y_offset': -30 }, svg, key='grid' ),
     # track
     'track-pixels': typed( 'track', 'track', { 'image': 'HOST/i.svg' }, { 'TRACK': '100,50' } ),
-    'track-extent': typed( 'track', 'track', { 'image': 'HOST/i.svg', 'extent': '-2,-1.5,2,1.5' }, { 'TRACK': '1,1' }, [ ( 'refresh', 'f' ) ] ) | { 'fixed': [ 0 ] }, # fixed: the old frontend draws the first point before it knows the extent
+    'track-extent': { **typed( 'track', 'track', { 'image': 'HOST/i.svg', 'extent': '-2,-1.5,2,1.5' }, { 'TRACK': '1,1' }, [ ( 'refresh', 'f' ) ] ), 'fixed': [ 0 ] }, # dict | dict needs python 3.9; fixed: the old frontend draws the first point before it knows the extent
     'track-style': typed( 'track', 'track', { 'image': 'HOST/i.svg', 'radius': 20, 'fill': '#ff0000', 'stroke': '#0000ff', 'stroke_width': 5 }, { 'TRACK': '100,50' }, [ ( 'refresh', 'f' ) ] ),
     'host-wins-over-port': { 'frontend': { 'host': 'HOST', 'port': 1, 'feeds': { 'f': text() } }, 'responses': {}, 'actions': [] },
 }
