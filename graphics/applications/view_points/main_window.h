@@ -4,9 +4,12 @@
 
 #pragma once
 
+#include <functional>
+#include <vector>
 #include <QCheckBox>
 #include <QMainWindow>
 #include <QShortcut>
+#include <QSplitter>
 #include "controller.h"
 
 QT_BEGIN_NAMESPACE
@@ -41,6 +44,9 @@ class MainWindow : public QMainWindow
         QMenu* _view_menu;
         std::shared_ptr< snark::graphics::view::controller > controller;
         QFrame* m_fileFrame;
+        QSplitter* _splitter;
+        std::vector< std::function< int() > > _title_widths; // quick and dirty
+        int _titles_width() const;
         QGridLayout* m_fileLayout;
         bool _file_frame_visible{true};
         bool _show_fields{true};

@@ -2,6 +2,7 @@
 
 /// @author Vsevolod Vlaskine
 
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include "qglobal.h"
@@ -14,6 +15,8 @@
 #include <QFrame>
 #include <QLabel>
 #include <QLayout>
+#include <QSplitter>
+#include <QTimer>
 #include <comma/base/exception.h>
 #include "action.h"
 #include "main_window.h"
@@ -39,7 +42,7 @@ MainWindow::MainWindow( const std::string& title
 
     m_fileFrame = new QFrame;
     m_fileFrame->setFrameStyle( QFrame::Plain | QFrame::NoFrame );
-    m_fileFrame->setFixedWidth( 300 );
+    m_fileFrame->setMinimumWidth( 50 ); // resizable by splitter below; titles get clipped, if narrower; initial width: to fit titles
     m_fileFrame->setContentsMargins( 0, 0, 0, 0 );
     m_fileLayout = new QGridLayout;
     m_fileLayout->setSpacing( 0 );
@@ -50,8 +53,8 @@ MainWindow::MainWindow( const std::string& title
     m_fileLayout->addWidget( filenameLabel, 0, 0, Qt::AlignLeft | Qt::AlignTop );
     m_fileLayout->addWidget( visibleLabel, 0, 1, Qt::AlignRight | Qt::AlignTop );
     m_fileLayout->setRowStretch( 0, 0 );
-    m_fileLayout->setColumnStretch( 0, 10 ); // quick and dirty
-    m_fileLayout->setColumnStretch( 1, 1 );
+    m_fileLayout->setColumnStretch( 0, 1 );
+    m_fileLayout->setColumnStretch( 1, 0 );
     m_fileFrame->setLayout( m_fileLayout );
 
     QFrame* frame = new QFrame;
@@ -65,22 +68,25 @@ MainWindow::MainWindow( const std::string& title
     //area->setWidget( m_fileFrame );
     //area->show();
 
-    layout->addWidget( m_fileFrame, 0, 0 );
+    _splitter = new QSplitter( Qt::Horizontal );
+    _splitter->setChildrenCollapsible( false );
+    _splitter->addWidget( m_fileFrame );
     viewer_t* viewer = controller_traits< snark::graphics::view::controller >::get_widget( controller );
     if( window_geometry[2] > 0 || window_geometry[3] > 0 ) { viewer->resize( 100, 100 ); } // quick and dirty, to make it possible to have small main window
     #if QT_VERSION >= 0x050000
         #if Qt3D_VERSION==1
-        layout->addWidget( QWidget::createWindowContainer( viewer ), 0, 1 );
+        _splitter->addWidget( QWidget::createWindowContainer( viewer ) );
         #elif Qt3D_VERSION>=2
-        layout->addWidget( viewer, 0, 1 );
+        _splitter->addWidget( viewer );
         #endif
     #else
-        layout->addWidget( viewer, 0, 1 );
+        _splitter->addWidget( viewer );
     #endif
-    layout->setColumnStretch( 0, 0 );
-    layout->setColumnStretch( 1, 1 );
+    _splitter->setStretchFactor( 0, 0 ); // file panel keeps its width, when window is resized
+    _splitter->setStretchFactor( 1, 1 );
+    layout->addWidget( _splitter, 0, 0 );
     layout->setRowMinimumHeight( 0, viewer->size().height() );
-    layout->setColumnMinimumWidth( 1, viewer->size().width() );
+    layout->setColumnMinimumWidth( 0, viewer->size().width() );
     frame->setLayout( layout );
     //resize( viewer->size().width(), viewer->size().height() ); // resize( 640, 480 );
 
@@ -124,11 +130,25 @@ MainWindow::MainWindow( const std::string& title
     viewer->resize( -1, -1 ); //viewer->resize( window_geometry[2], window_geometry[3] );
     //std::cerr << "==> main window: viewer size: " << viewer->size().width() << "," << viewer->size().height() << std::endl;
     viewer->update_projection(); // quick and dirty
+    QTimer::singleShot( 0, this, [this]() // once shown: file panel wide enough for titles, but not wider than half of the window
+    {
+        const int total = _splitter->width() - _splitter->handleWidth();
+        const int w = std::min( _titles_width(), total / 2 );
+        _splitter->setSizes( QList< int >() << w << total - w );
+    } );
 }
 
 CheckBox::CheckBox( boost::function< void( bool ) > f ) : m_f( f ) { connect( this, SIGNAL( toggled( bool ) ), this, SLOT( action( bool ) ) ); }
 
 void CheckBox::action( bool checked ) { m_f( checked ); }
+
+static QLabel* clipped_label( const std::string& text ) // label that does not force file panel width, i.e. gets clipped, if panel is narrower
+{
+    QLabel* label = new QLabel( QString::fromStdString( text ) );
+    label->setSizePolicy( QSizePolicy::Ignored, QSizePolicy::Preferred );
+    label->setToolTip( label->text() );
+    return label;
+}
 
 void MainWindow::showFileGroup( std::string const& name, bool shown )
 {
@@ -164,11 +184,12 @@ void MainWindow::updateFileFrame() // quick and dirty
     }
     m_userGroups.clear();
     m_fieldsGroups.clear();
+    _title_widths.clear();
     for( std::size_t i = 0; i < controller->readers.size(); ++i )
     {
         static const std::size_t maxLength = 30; // arbitrary
         std::string title = controller->readers[i]->title;
-        if( title.length() > maxLength )
+        if( title == controller->readers[i]->options.filename && title.length() > maxLength ) // shorten long file paths, but not explicit titles
         {
             #ifdef WIN32
             std::string leaf = comma::split( title, '\\' ).back();
@@ -177,12 +198,15 @@ void MainWindow::updateFileFrame() // quick and dirty
             #endif
             title = leaf.length() >= maxLength ? leaf : std::string( "..." ) + title.substr( title.length() - maxLength );
         }
+        const std::string short_title = title;
         if( _show_fields && !same_fields ) { title += ": \"" + controller->readers[i]->options.fields + "\""; }
-        m_fileLayout->addWidget( new QLabel( &title[0] ), i + 1, 0, Qt::AlignLeft | Qt::AlignTop );
+        QLabel* label = clipped_label( title );
+        m_fileLayout->addWidget( label, i + 1, 0, Qt::AlignLeft | Qt::AlignTop );
         CheckBox* view_box = new CheckBox( boost::bind( &Reader::show, boost::ref( *controller->readers[i] ), boost::placeholders::_1 ) );
         view_box->setCheckState( controller->readers[i]->show() ? Qt::Checked : Qt::Unchecked );
         connect( view_box, SIGNAL( toggled( bool ) ), this, SLOT( update_view() ) ); // redraw when box is toggled
         view_box->setToolTip( ( std::string( "check to make " ) + title + " visible" ).c_str() );
+        _title_widths.push_back( [label, short_title]() { return label->fontMetrics().boundingRect( QString::fromStdString( short_title ) ).width(); } );
         m_fileLayout->addWidget( view_box, i + 1, 1, Qt::AlignRight | Qt::AlignTop );
         m_fileLayout->setRowStretch( i + 1, i + 1 == controller->readers.size() ? 1 : 0 );
         m_fieldsGroups[ controller->readers[i]->options.fields ].push_back( view_box );
@@ -217,7 +241,7 @@ void MainWindow::updateFileFrame() // quick and dirty
     m_fileLayout->addWidget( new QLabel( "<b>groups</b>" ), i++, 0, Qt::AlignLeft | Qt::AlignTop );
     for( FileGroupMap::const_iterator it = m_userGroups.begin(); it != m_userGroups.end(); ++it, ++i )
     {
-        m_fileLayout->addWidget( new QLabel( ( "\"" + it->first + "\"" ).c_str() ), i, 0, Qt::AlignLeft | Qt::AlignTop );
+        m_fileLayout->addWidget( clipped_label( "\"" + it->first + "\"" ), i, 0, Qt::AlignLeft | Qt::AlignTop );
         CheckBox* view_box = new CheckBox( boost::bind( &MainWindow::showFileGroup, this, it->first, boost::placeholders::_1 ) );
         //view_box->setCheckState( Qt::Checked );
         view_box->setToolTip( ( std::string( "check to make files within group \"" ) + it->first + "\" visible" ).c_str() );
@@ -227,13 +251,23 @@ void MainWindow::updateFileFrame() // quick and dirty
     m_fileLayout->addWidget( new QLabel( "<b>groups by fields</b>" ), i++, 0, Qt::AlignLeft | Qt::AlignTop );
     for( FileGroupMap::const_iterator it = m_fieldsGroups.begin(); it != m_fieldsGroups.end(); ++it, ++i )
     {
-        m_fileLayout->addWidget( new QLabel( ( "\"" + it->first + "\"" ).c_str() ), i, 0, Qt::AlignLeft | Qt::AlignTop );
+        m_fileLayout->addWidget( clipped_label( "\"" + it->first + "\"" ), i, 0, Qt::AlignLeft | Qt::AlignTop );
         CheckBox* view_box = new CheckBox( boost::bind( &MainWindow::showFileGroup, this, it->first, boost::placeholders::_1 ) );
         //view_box->setCheckState( Qt::Checked );
         view_box->setToolTip( ( std::string( "check to make files with fields \"" ) + it->first + "\" visible" ).c_str() );
         m_fileLayout->addWidget( view_box, i, 1, Qt::AlignRight | Qt::AlignTop );
         m_fileLayout->setRowStretch( i, i + 1 == controller->readers.size() + fields.size() ? 1 : 0 );
     }
+}
+
+int MainWindow::_titles_width() const // initial file panel width: titles without fields; call when shown, i.e. when fonts are resolved
+{
+    int w = m_fileLayout->itemAtPosition( 0, 0 )->widget()->sizeHint().width(); // header
+    for( const auto& f: _title_widths ) { w = std::max( w, f() ); }
+    int checkbox_column = 0; // "visible" header and check boxes
+    for( int i = 0; i < m_fileLayout->rowCount(); ++i ) { auto item = m_fileLayout->itemAtPosition( i, 1 ); if( item && item->widget() ) { checkbox_column = std::max( checkbox_column, item->widget()->sizeHint().width() ); } }
+    const QMargins& m = m_fileLayout->contentsMargins();
+    return w + checkbox_column + m.left() + m.right() + 15;
 }
 
 void MainWindow::update_view()
