@@ -92,6 +92,73 @@ function cone-stl()
          }' < /dev/null
 }
 
+# mountain: height field on a square of side 36 centred at 0,0, i.e. in model coordinates; heights up, i.e. towards negative z
+# texture: altitude colours (meadow, rock, snow) with contour lines every metre; texture coordinates: u along y, v along x
+mountain_awk='function height( x, y,    h )
+              {
+                  h = 11 * exp( -( ( x / 7 ) ^ 2 + ( ( y - 2 ) / 9 ) ^ 2 ) )                         # main peak
+                  h += 6 * exp( -( ( ( x - 4 ) / 5 ) ^ 2 + ( ( y + 8 ) / 4 ) ^ 2 ) )                # second peak
+                  h += 1.2 * sin( x * 0.9 ) * cos( y * 0.7 ) * exp( -( x * x + y * y ) / 150 )      # ridges
+                  return h > 0 ? h : 0
+              }
+              BEGIN { size = 36; n = 61 }'
+
+function mountain-obj()
+{
+    awk "$mountain_awk"'
+         BEGIN {
+             print "mtllib mountain.mtl"
+             print "usemtl mountain"
+             d = 0.01
+             for( i = 0; i < n; ++i )
+             {
+                 for( j = 0; j < n; ++j )
+                 {
+                     x = size * ( i / ( n - 1 ) - 0.5 ); y = size * ( j / ( n - 1 ) - 0.5 )
+                     printf( "v %g %g %g\n", x, y, -height( x, y ) )
+                     printf( "vt %g %g\n", j / ( n - 1 ), i / ( n - 1 ) )
+                     printf( "vn %g %g %g\n", ( height( x + d, y ) - height( x - d, y ) ) / ( 2 * d ), ( height( x, y + d ) - height( x, y - d ) ) / ( 2 * d ), 1 ) # smooth shading; normalised on loading
+                 }
+             }
+             for( i = 0; i < n - 1; ++i )
+             {
+                 for( j = 0; j < n - 1; ++j )
+                 {
+                     a = i * n + j + 1; b = a + n
+                     printf( "f %d/%d/%d %d/%d/%d %d/%d/%d %d/%d/%d\n", a, a, a, b, b, b, b + 1, b + 1, b + 1, a + 1, a + 1, a + 1 )
+                 }
+             }
+         }' < /dev/null
+}
+
+function mountain-mtl() { echo "newmtl mountain"; echo "Kd 1 1 1"; echo "map_Kd mountain.ppm"; }
+
+# ascii ppm image, which qt reads without any additional libraries; image rows go from top to bottom, i.e. v from 1 to 0
+function mountain-ppm()
+{
+    awk "$mountain_awk"'
+         BEGIN {
+             srand( 1 )
+             m = 512
+             printf( "P3\n%d %d\n255\n", m, m )
+             for( r = 0; r < m; ++r )
+             {
+                 for( c = 0; c < m; ++c )
+                 {
+                     x = size * ( 1 - r / ( m - 1 ) - 0.5 ); y = size * ( c / ( m - 1 ) - 0.5 )
+                     h = height( x, y ); t = h / 11; e = 30 * ( rand() - 0.5 )
+                     if( t < 0.1 ) { red = 70; green = 130; blue = 50 }
+                     else if( t < 0.45 ) { red = 120; green = 100; blue = 70 }
+                     else if( t < 0.7 ) { red = 125; green = 120; blue = 115 }
+                     else { red = 240; green = 240; blue = 245; e /= 3 }
+                     k = h - int( h ) < 0.08 && h > 0.5 ? 0.55 : 1 # contour lines
+                     printf( "%d %d %d\n", clip( k * ( red + e ) ), clip( k * ( green + e ) ), clip( k * ( blue + e ) ) )
+                 }
+             }
+         }
+         function clip( v ) { return v < 0 ? 0 : v > 255 ? 255 : v }' < /dev/null
+}
+
 function grid()
 {
     local points=$( csv-paste 'line-number;shape=25,25' value=0 --head 625 | csv-eval --fields x,y 'x-=12;y-=12' )
@@ -116,11 +183,15 @@ function view()
     vehicle-mtl > $dir/vehicle.mtl
     cone-stl > $dir/cone.stl
     cone-ply > $dir/cone.ply
+    mountain-obj > $dir/mountain.obj
+    mountain-mtl > $dir/mountain.mtl
+    mountain-ppm > $dir/mountain.ppm
     timed-vehicle-poses \
         | view-points   --scene-center 0,0,-1 \
-                        --camera-position=-16,-12,-10,0,-0.4,0.64 \
+                        --camera-position=-6,-30,-10,0,-0.22,1.41 \
                         --window-geometry=0,0,1800,1200 \
                         <( grid )";colour=grey;shape=line;title=grid" \
+                        <( echo 0,26,0,0,0,-1.5707963 )";shape=$dir/mountain.obj;title=mountain (textured)" \
                         <( echo 0,0,0,0,0,0 )";shape=$dir/cone.stl;title=cone" \
                         <( echo -8,2,-5,0,0,0 )";shape=$dir/cone.stl;colour=red;flip;title=cone flipped" \
                         <( echo 8,2,-4,3.14159265358979,0,0 )";shape=$dir/cone.stl;colour=magenta;scale=0.8;title=cone upside down" \
@@ -131,6 +202,6 @@ function view()
 }
 
 what="$1"
-[[ -n "$what" ]] || { echo "usage: $0 view; for more try: $0 vehicle-obj|vehicle-mtl|cone-stl|cone-ply|grid|view" >&2; exit 1; }
-type -p "$what" || { echo "$0: expected vehicle-obj|vehicle-mtl|cone-stl|cone-ply|grid|view; got: '$what'" >&2; exit 1; }
+[[ -n "$what" ]] || { echo "usage: $0 view; for implementation details, try: $0 vehicle-obj|vehicle-mtl|cone-stl|cone-ply|mountain-obj|mountain-mtl|mountain-ppm|grid|view" >&2; exit 1; }
+type -p "$what" || { echo "$0: expected vehicle-obj|vehicle-mtl|cone-stl|cone-ply|mountain-obj|mountain-mtl|mountain-ppm|grid|view; got: '$what'" >&2; exit 1; }
 "$what"
