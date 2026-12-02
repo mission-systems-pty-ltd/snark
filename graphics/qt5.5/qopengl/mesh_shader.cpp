@@ -11,13 +11,16 @@ static const char *vertex_shader_source = R"(
     #version 130
     in vec3 vertex;
     in vec3 normal;
+    in vec4 vertex_color;
     uniform mat4 view_transform;
     uniform mat4 model_transform;
     uniform mat3 normal_transform;
     out vec3 camera_normal;
+    out vec4 interpolated_color;
     void main() {
        gl_Position = view_transform * model_transform * vec4( vertex, 1 );
        camera_normal = normal_transform * normal;
+       interpolated_color = vertex_color;
     }
 )";
 
@@ -26,13 +29,16 @@ static const char *vertex_shader_source = R"(
 static const char *fragment_shader_source = R"(
     #version 130
     in vec3 camera_normal;
+    in vec4 interpolated_color;
     uniform vec4 color;
+    uniform bool override_color;
     uniform bool lit;
     out highp vec4 frag_color;
     void main() {
-       if( !lit ) { frag_color = color; return; }
+       vec4 c = override_color ? color : interpolated_color;
+       if( !lit ) { frag_color = c; return; }
        float diffuse = length( camera_normal ) > 0 ? abs( dot( normalize( camera_normal ), normalize( vec3( -0.3, 0.5, 1 ) ) ) ) : 1;
-       frag_color = vec4( color.rgb * ( 0.25 + 0.75 * diffuse ), color.a );
+       frag_color = vec4( c.rgb * ( 0.25 + 0.75 * diffuse ), c.a );
     }
 )";
 
@@ -53,6 +59,7 @@ void mesh_shader::init()
     program.addShaderFromSourceCode( QOpenGLShader::Fragment, fragment_shader_source );
     program.bindAttributeLocation( "vertex", 0 );
     program.bindAttributeLocation( "normal", 1 );
+    program.bindAttributeLocation( "vertex_color", 2 );
     program.link();
     program.bind();
     view_transform_location = program.uniformLocation( "view_transform" );
@@ -60,6 +67,7 @@ void mesh_shader::init()
     normal_transform_location = program.uniformLocation( "normal_transform" );
     color_location = program.uniformLocation( "color" );
     lit_location = program.uniformLocation( "lit" );
+    override_color_location = program.uniformLocation( "override_color" );
     program.release();
     for( auto& j : meshes ) { j->init(); }
 }
@@ -72,6 +80,7 @@ void mesh_shader::paint( const QMatrix4x4& transform_matrix, const QMatrix4x4& v
     program.setUniformValue( model_transform_location, model_transform );
     program.setUniformValue( normal_transform_location, ( view_matrix * model_transform ).normalMatrix() );
     program.setUniformValue( color_location, color );
+    program.setUniformValue( override_color_location, override_color );
     glEnable( GL_DEPTH_TEST );
     glDepthFunc( GL_LEQUAL ); // widget uses GL_ALWAYS for points, lines, etc; models need proper occlusion
     for( auto& j : meshes )
@@ -113,8 +122,10 @@ void mesh::init()
     _vbo.bind();
     glEnableVertexAttribArray( 0 );
     glEnableVertexAttribArray( 1 );
+    glEnableVertexAttribArray( 2 );
     glVertexAttribPointer( 0, 3, GL_FLOAT, GL_FALSE, sizeof( mesh_vertex_t ), reinterpret_cast< void* >( offsetof( mesh_vertex_t, position ) ) );
     glVertexAttribPointer( 1, 3, GL_FLOAT, GL_FALSE, sizeof( mesh_vertex_t ), reinterpret_cast< void* >( offsetof( mesh_vertex_t, normal ) ) );
+    glVertexAttribPointer( 2, 4, GL_FLOAT, GL_FALSE, sizeof( mesh_vertex_t ), reinterpret_cast< void* >( offsetof( mesh_vertex_t, color ) ) );
     _ibo.create();
     _ibo.setUsagePattern( QOpenGLBuffer::StaticDraw );
     _ibo.bind(); // element array buffer binding is part of vao state

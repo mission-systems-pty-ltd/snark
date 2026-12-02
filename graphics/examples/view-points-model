@@ -2,6 +2,7 @@
 
 # x,y,z in north-east-down frame, i.e. x forward, y right, z down; the vehicle stands on the z=0 plane
 # body and cabin are boxes, wheels are cylinders with n-gon caps; quad and n-gon faces are fine, they get triangulated on loading
+# colours: materials from vehicle.mtl (see vehicle-mtl), which should be in the same directory as the obj file
 function vehicle-obj()
 {
     awk 'function box( x0, y0, z0, x1, y1, z1,    b )
@@ -25,13 +26,46 @@ function vehicle-obj()
          }
          BEGIN {
              pi = atan2( 0, -1 )
+             print "mtllib vehicle.mtl"
+             print "usemtl body"
              box( -1.2, -0.6, -1.0, 1.2, 0.6, -0.3 )   # body
+             print "usemtl glass"
              box( -0.9, -0.5, -1.6, 0.3, 0.5, -1.0 )   # cabin
+             print "usemtl chrome"
              box( 1.2, -0.15, -0.8, 1.6, 0.15, -0.6 )  # bumper, shows where the front is
+             print "usemtl tyre"
              wheel( 0.8, -0.7, -0.35, 0.35, 0.25, 24 )
              wheel( 0.8, 0.7, -0.35, 0.35, 0.25, 24 )
              wheel( -0.8, -0.7, -0.35, 0.35, 0.25, 24 )
              wheel( -0.8, 0.7, -0.35, 0.35, 0.25, 24 )
+         }' < /dev/null
+}
+
+# obj materials: Kd: diffuse colour, d: opacity (glass is semi-transparent)
+function vehicle-mtl()
+{
+    echo "newmtl body"; echo "Kd 1 0.55 0"
+    echo "newmtl glass"; echo "Kd 0.6 0.8 1"; echo "d 0.9"
+    echo "newmtl chrome"; echo "Kd 0.55 0.25 0.8"
+    echo "newmtl tyre"; echo "Kd 0.85 0.15 0.35"
+}
+
+# ascii ply with vertex colours: cone standing on the z=0 plane, apex up, white apex, rainbow base
+function cone-ply()
+{
+    awk 'BEGIN {
+             pi = atan2( 0, -1 ); n = 48; r = 1; h = 3
+             print "ply"; print "format ascii 1.0"
+             print "element vertex " n + 2; print "property float x"; print "property float y"; print "property float z"
+             print "property uchar red"; print "property uchar green"; print "property uchar blue"
+             print "element face " 2 * n; print "property list uchar int vertex_indices"; print "end_header"
+             printf( "0 0 %g 255 255 255\n0 0 0 128 128 128\n", -h )
+             for( i = 0; i < n; ++i )
+             {
+                 a = 2 * pi * i / n
+                 printf( "%g %g 0 %d %d %d\n", r * cos( a ), r * sin( a ), 127 + 127 * cos( a ), 127 + 127 * cos( a - 2 * pi / 3 ), 127 + 127 * cos( a + 2 * pi / 3 ) )
+             }
+             for( i = 0; i < n; ++i ) { printf( "3 0 %d %d\n3 1 %d %d\n", 2 + ( i + 1 ) % n, 2 + i, 2 + i, 2 + ( i + 1 ) % n ) }
          }' < /dev/null
 }
 
@@ -64,10 +98,6 @@ function grid()
     echo "$points" | points-join --min-radius 0.1 --radius 1.1 <( echo "$points" ) --all
 }
 
-# t,x,y,z,roll,pitch,yaw, where t is pose number: drive counter-clockwise (seen from above) in a circle around the cone
-# - csv-paste: pose number t, range, bearing (as pose number), elevation, roll, pitch, yaw
-# - csv-eval: scale bearing to radians, set yaw tangent to the circle (csv-paste line-number takes only integer steps)
-# - points-to-cartesian: replace range, bearing, elevation with x,y,z in place
 function vehicle-poses()
 {
     local n=400 laps=20 radius=7
@@ -83,7 +113,9 @@ function view()
     dir=$( mktemp -d ) || exit 1
     trap "rm -rf $dir" EXIT
     vehicle-obj > $dir/vehicle.obj
+    vehicle-mtl > $dir/vehicle.mtl
     cone-stl > $dir/cone.stl
+    cone-ply > $dir/cone.ply
     timed-vehicle-poses \
         | view-points   --scene-center 0,0,-1 \
                         --camera-position=-16,-12,-10,0,-0.4,0.64 \
@@ -93,10 +125,12 @@ function view()
                         <( echo -8,2,-5,0,0,0 )";shape=$dir/cone.stl;colour=red;flip;title=cone flipped" \
                         <( echo 8,2,-4,3.14159265358979,0,0 )";shape=$dir/cone.stl;colour=magenta;scale=0.8;title=cone upside down" \
                         <( echo -2,-5,0,0,0,0 )";shape=$dir/cone.stl;colour=green;scale=0.5;title=cone scaled" \
-                        "-;shape=$dir/vehicle.obj;fields=t,x,y,z,roll,pitch,yaw;colour=orange;title=vehicle"
+                        <( echo 3,-3,0,0,0,0 )";shape=$dir/cone.ply;title=cone with vertex colours" \
+                        <( echo 9,-6,0,0,0,2.5 )";shape=$dir/vehicle.obj;colour=yellow;title=parked vehicle: colour overrides model colours" \
+                        "-;shape=$dir/vehicle.obj;fields=t,x,y,z,roll,pitch,yaw;title=vehicle"
 }
 
 what="$1"
-[[ -n "$what" ]] || { echo "usage: $0 view; for more try: $0 vehicle-obj|cone-stl|grid|view" >&2; exit 1; }
-type -p "$what" || { echo "$0: expected vehicle-obj|cone-stl|grid|view; got: '$what'" >&2; exit 1; }
+[[ -n "$what" ]] || { echo "usage: $0 view; for more try: $0 vehicle-obj|vehicle-mtl|cone-stl|cone-ply|grid|view" >&2; exit 1; }
+type -p "$what" || { echo "$0: expected vehicle-obj|vehicle-mtl|cone-stl|cone-ply|grid|view; got: '$what'" >&2; exit 1; }
 "$what"

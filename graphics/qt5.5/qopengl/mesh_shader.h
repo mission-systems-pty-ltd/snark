@@ -18,13 +18,12 @@
 
 namespace snark { namespace graphics { namespace qopengl {
 
-/// model vertex: position and normal, as uploaded to the vertex buffer
+/// model vertex: position, normal, and colour (rgba, 0 to 1), as uploaded to the vertex buffer
 struct mesh_vertex_t
 {
     QVector3D position;
     QVector3D normal;
-    mesh_vertex_t() = default;
-    mesh_vertex_t( const QVector3D& position, const QVector3D& normal ): position( position ), normal( normal ) {}
+    QVector4D color;
 };
 
 /// a mesh paints vertices, normals and one material
@@ -78,7 +77,10 @@ public:
     std::vector< std::unique_ptr< mesh > > meshes; // std::vector< std::shared_ptr< mesh > > meshes;
     bool visible{true};
 
-    QVector4D color{0.75, 0.75, 0.75, 1}; // rgba, 0 to 1
+    static QVector4D default_color() { return QVector4D( 0.75, 0.75, 0.75, 1 ); } // for models without colours
+
+    QVector4D color{default_color()}; // rgba, 0 to 1; used only if override_color is true
+    bool override_color{false}; // if true, use color for all meshes; otherwise use vertex colours, e.g. from model file
 
     /// model to scene transform: translate to position, rotate by orientation, then flip around x axis (if required), then scale
     static QMatrix4x4 transform( const Eigen::Vector3d& position, const QQuaternion& orientation, double scale = 1, bool flip = false );
@@ -94,6 +96,7 @@ protected:
     int normal_transform_location{-1};
     int color_location{-1};
     int lit_location{-1};
+    int override_color_location{-1};
     QMatrix4x4 model_transform;
 
     // gl context should be current, i.e. set by caller (i.e. widget)

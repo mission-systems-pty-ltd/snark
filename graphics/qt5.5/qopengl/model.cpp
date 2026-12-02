@@ -3,6 +3,8 @@
 /// @author Navid Pirmarzdashti
 
 #include <iostream>
+#include <boost/optional.hpp>
+#include <assimp/material.h>
 #include <comma/base/exception.h>
 #include "model.h"
 
@@ -40,6 +42,22 @@ void model::_collect_meshes( const aiNode* node, const aiMatrix4x4& parent )
     for( unsigned int i = 0; i < node->mNumChildren; ++i ) { _collect_meshes( node->mChildren[i], t ); }
 }
 
+// material colour, if the model file defines one; assimp adds placeholder materials to models without them:
+// named AI_DEFAULT_MATERIAL_NAME (e.g. obj, stl) or unnamed and white (e.g. ply, gltf); treat those as no colour
+static boost::optional< QVector4D > material_color( const aiMaterial* material )
+{
+    if( !material ) { return boost::none; }
+    aiString name;
+    material->Get( AI_MATKEY_NAME, name );
+    aiColor4D c;
+    if( material->Get( AI_MATKEY_BASE_COLOR, c ) != AI_SUCCESS && material->Get( AI_MATKEY_COLOR_DIFFUSE, c ) != AI_SUCCESS ) { return boost::none; } // base colour: gltf
+    if( std::string( name.C_Str() ) == AI_DEFAULT_MATERIAL_NAME ) { return boost::none; }
+    if( name.length == 0 && c.r == 1 && c.g == 1 && c.b == 1 && c.a == 1 ) { return boost::none; }
+    float opacity;
+    if( material->Get( AI_MATKEY_OPACITY, opacity ) == AI_SUCCESS ) { c.a = opacity; } // e.g. obj: d, gltf: base colour alpha
+    return QVector4D( c.r, c.g, c.b, c.a );
+}
+
 void model::make_meshes( mesh_shader& shader )
 {
     COMMA_ASSERT( _scene, "scene is null" );
@@ -57,12 +75,15 @@ void model::make_meshes( mesh_shader& shader )
             case aiPrimitiveType_TRIANGLE: n = 3; primitive = GL_TRIANGLES; break;
             default: continue; // polygons should not happen after aiProcess_Triangulate
         }
+        const QVector4D& color = material_color( m->mMaterialIndex < _scene->mNumMaterials ? _scene->mMaterials[ m->mMaterialIndex ] : nullptr ).value_or( mesh_shader::default_color() );
         std::vector< mesh_vertex_t > vertices( m->mNumVertices );
         for( unsigned int j = 0; j < m->mNumVertices; ++j )
         {
             const aiVector3D& v = t * m->mVertices[j];
             vertices[j].position = QVector3D( v.x, v.y, v.z );
             if( m->mNormals ) { aiVector3D w = normal_transform * m->mNormals[j]; w.Normalize(); vertices[j].normal = QVector3D( w.x, w.y, w.z ); }
+            if( m->mColors[0] ) { const aiColor4D& c = m->mColors[0][j]; vertices[j].color = QVector4D( c.r, c.g, c.b, c.a ); } // vertex colours, e.g. ply: red, green, blue
+            else { vertices[j].color = color; }
         }
         std::vector< GLuint > indices;
         if( m->mNumFaces == 0 && primitive == GL_POINTS ) // point cloud, e.g. ply without faces

@@ -94,7 +94,8 @@ void model_reader::update_view()
     model.update_view();
     model.mesh_shader->update_transform( m_translation - m_offset, m_quaternion, scale_, m_flip ); // m_quaternion, not m_orientation: it is updated together with m_translation
     model.mesh_shader->visible = m_show;
-    if( _has_colour ) // colour from command line or from the input stream, e.g. per id; otherwise default grey
+    model.mesh_shader->override_color = _has_colour;
+    if( _has_colour ) // colour from command line or from the input stream, e.g. per id, overrides colours of the model file
     {
         boost::mutex::scoped_lock lock( m_mutex );
         model.mesh_shader->color = QVector4D( m_color.rgba[0], m_color.rgba[1], m_color.rgba[2], m_color.rgba[3] );
