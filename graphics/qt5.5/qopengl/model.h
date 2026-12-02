@@ -7,7 +7,9 @@
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include <map>
 #include <utility>
+#include <QImage>
 #include <vector>
 #include "../../../math/interval.h"
 #include "mesh_shader.h"
@@ -41,7 +43,9 @@ protected:
     const aiScene* _scene;
     snark::math::closed_interval< float, 3 > _extents;
     std::vector< std::pair< const aiMesh*, aiMatrix4x4 > > _meshes; // meshes with their node transforms, i.e. model coordinates
+    std::map< unsigned int, QImage > _images; // diffuse textures by material index, loaded with the model, i.e. no gl context needed
     void _collect_meshes( const aiNode* node, const aiMatrix4x4& parent );
+    QImage _load_image( const std::string& path, const std::string& directory ) const;
 };
     
 } } } // namespace snark { namespace graphics { namespace qopengl {

@@ -3,6 +3,9 @@
 /// @author Navid Pirmarzdashti
 
 #include <iostream>
+#include <algorithm>
+#include <QImageReader>
+#include <boost/filesystem.hpp>
 #include <boost/optional.hpp>
 #include <assimp/material.h>
 #include <comma/base/exception.h>
@@ -19,7 +22,8 @@ void model::load( const std::string& file_name )
 {
     // aiProcess_SortByPType: each mesh has only one primitive type: points, lines, or triangles
     // node transforms are applied in make_meshes() rather than with aiProcess_PreTransformVertices, which drops point clouds, e.g. ply without faces
-    _scene = _importer.ReadFile( file_name, aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_JoinIdenticalVertices | aiProcess_SortByPType );
+    // aiProcess_GenUVCoords, aiProcess_TransformUVCoords: convert non-uv texture mappings (e.g. spherical) and uv transforms to plain texture coordinates
+    _scene = _importer.ReadFile( file_name, aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_JoinIdenticalVertices | aiProcess_SortByPType | aiProcess_GenUVCoords | aiProcess_TransformUVCoords );
     if( !_scene || _scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !_scene->mRootNode ) { COMMA_THROW_BRIEF( comma::exception, "failed to import model file: " << file_name << ": " << _importer.GetErrorString() ); }
     _meshes.clear();
     _extents = snark::math::closed_interval< float, 3 >();
@@ -33,6 +37,35 @@ void model::load( const std::string& file_name )
         }
     }
     if( !_extents ) { COMMA_THROW_BRIEF( comma::exception, "model file has no vertices: " << file_name ); }
+    _images.clear();
+    const std::string directory = boost::filesystem::path( file_name ).parent_path().string(); // by value: string() refers to the temporary path
+    for( unsigned int i = 0; i < _scene->mNumMaterials; ++i )
+    {
+        aiString path;
+        if( _scene->mMaterials[i]->GetTexture( aiTextureType_BASE_COLOR, 0, &path ) != AI_SUCCESS && _scene->mMaterials[i]->GetTexture( aiTextureType_DIFFUSE, 0, &path ) != AI_SUCCESS ) { continue; } // base colour: gltf
+        QImage image = _load_image( path.C_Str(), directory );
+        if( image.isNull() ) { std::cerr << "view-points: model " << file_name << ": failed to load texture '" << path.C_Str() << "'; showing model without it" << std::endl; continue; }
+        _images[i] = image.convertToFormat( QImage::Format_RGBA8888 ).mirrored(); // texture coordinates start at bottom left, qimage rows at top left
+    }
+}
+
+QImage model::_load_image( const std::string& path, const std::string& directory ) const
+{
+    if( const aiTexture* t = _scene->GetEmbeddedTexture( path.c_str() ) ) // e.g. glb, fbx, or gltf with data uri
+    {
+        if( t->mHeight == 0 ) { return QImage::fromData( reinterpret_cast< const uchar* >( t->pcData ), t->mWidth ); } // compressed, e.g. png or jpg; mWidth is size in bytes
+        QImage image( t->mWidth, t->mHeight, QImage::Format_RGBA8888 );
+        for( unsigned int y = 0; y < t->mHeight; ++y ) { for( unsigned int x = 0; x < t->mWidth; ++x ) { const aiTexel& c = t->pcData[ y * t->mWidth + x ]; image.setPixel( x, y, qRgba( c.r, c.g, c.b, c.a ) ); } }
+        return image;
+    }
+    std::string p = path;
+    std::replace( p.begin(), p.end(), '\\', '/' ); // some exporters write windows paths
+    boost::filesystem::path f( p );
+    if( f.is_relative() ) { f = boost::filesystem::path( directory ) / f; }
+    QImageReader reader( QString::fromStdString( f.string() ) );
+    QImage image = reader.read();
+    if( image.isNull() ) { std::cerr << "view-points: failed to read '" << f.string() << "': " << reader.errorString().toStdString() << std::endl; }
+    return image;
 }
 
 void model::_collect_meshes( const aiNode* node, const aiMatrix4x4& parent )
@@ -61,6 +94,15 @@ static boost::optional< QVector4D > material_color( const aiMaterial* material )
 void model::make_meshes( mesh_shader& shader )
 {
     COMMA_ASSERT( _scene, "scene is null" );
+    std::map< unsigned int, std::shared_ptr< QOpenGLTexture > > textures; // by material index, shared between meshes
+    for( const auto& i: _images )
+    {
+        std::shared_ptr< QOpenGLTexture > t( new QOpenGLTexture( i.second ) ); // generates mipmaps
+        t->setMinificationFilter( QOpenGLTexture::LinearMipMapLinear );
+        t->setMagnificationFilter( QOpenGLTexture::Linear );
+        t->setWrapMode( QOpenGLTexture::Repeat );
+        textures[i.first] = t;
+    }
     for( const auto& p: _meshes ) // the same mesh may be used by several nodes, e.g. wheels of a vehicle
     {
         const aiMesh* m = p.first;
@@ -75,7 +117,9 @@ void model::make_meshes( mesh_shader& shader )
             case aiPrimitiveType_TRIANGLE: n = 3; primitive = GL_TRIANGLES; break;
             default: continue; // polygons should not happen after aiProcess_Triangulate
         }
-        const QVector4D& color = material_color( m->mMaterialIndex < _scene->mNumMaterials ? _scene->mMaterials[ m->mMaterialIndex ] : nullptr ).value_or( mesh_shader::default_color() );
+        auto ti = m->HasTextureCoords( 0 ) ? textures.find( m->mMaterialIndex ) : textures.end();
+        std::shared_ptr< QOpenGLTexture > texture = ti == textures.end() ? std::shared_ptr< QOpenGLTexture >() : ti->second;
+        const QVector4D& color = material_color( m->mMaterialIndex < _scene->mNumMaterials ? _scene->mMaterials[ m->mMaterialIndex ] : nullptr ).value_or( texture ? QVector4D( 1, 1, 1, 1 ) : mesh_shader::default_color() ); // texture is multiplied by colour
         std::vector< mesh_vertex_t > vertices( m->mNumVertices );
         for( unsigned int j = 0; j < m->mNumVertices; ++j )
         {
@@ -84,6 +128,7 @@ void model::make_meshes( mesh_shader& shader )
             if( m->mNormals ) { aiVector3D w = normal_transform * m->mNormals[j]; w.Normalize(); vertices[j].normal = QVector3D( w.x, w.y, w.z ); }
             if( m->mColors[0] ) { const aiColor4D& c = m->mColors[0][j]; vertices[j].color = QVector4D( c.r, c.g, c.b, c.a ); } // vertex colours, e.g. ply: red, green, blue
             else { vertices[j].color = color; }
+            if( texture ) { vertices[j].uv = QVector2D( m->mTextureCoords[0][j].x, m->mTextureCoords[0][j].y ); }
         }
         std::vector< GLuint > indices;
         if( m->mNumFaces == 0 && primitive == GL_POINTS ) // point cloud, e.g. ply without faces
@@ -101,7 +146,7 @@ void model::make_meshes( mesh_shader& shader )
             }
         }
         shader.meshes.push_back( std::unique_ptr< qopengl::mesh >( new qopengl::mesh ) );
-        shader.meshes.back()->update( vertices, indices, primitive );
+        shader.meshes.back()->update( vertices, indices, primitive, texture );
     }
 }
 

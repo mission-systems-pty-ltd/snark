@@ -8,22 +8,25 @@
 #include <QOpenGLFunctions>
 #include <QOpenGLBuffer>
 #include <QOpenGLVertexArrayObject>
+#include <QOpenGLTexture>
 #include <vector>
 #include <memory>
 #include <QMatrix4x4>
 #include <QQuaternion>
+#include <QVector2D>
 #include <QVector3D>
 #include <QVector4D>
 #include <Eigen/Core>
 
 namespace snark { namespace graphics { namespace qopengl {
 
-/// model vertex: position, normal, and colour (rgba, 0 to 1), as uploaded to the vertex buffer
+/// model vertex: position, normal, colour (rgba, 0 to 1), and texture coordinates, as uploaded to the vertex buffer
 struct mesh_vertex_t
 {
     QVector3D position;
     QVector3D normal;
     QVector4D color;
+    QVector2D uv;
 };
 
 /// a mesh paints vertices, normals and one material
@@ -48,7 +51,8 @@ public:
     /// set mesh data; gl context should be current
     /// @param primitive GL_POINTS, GL_LINES, or GL_TRIANGLES
     /// @param indices vertex indices of points, lines, or triangles
-    void update( const std::vector< mesh_vertex_t >& vertices, const std::vector< GLuint >& indices, GLenum primitive );
+    /// @param texture optional texture, multiplied by vertex colours; may be shared between meshes
+    void update( const std::vector< mesh_vertex_t >& vertices, const std::vector< GLuint >& indices, GLenum primitive, const std::shared_ptr< QOpenGLTexture >& texture = std::shared_ptr< QOpenGLTexture >() );
 
     GLenum primitive() const { return _primitive; }
 
@@ -63,6 +67,7 @@ protected:
     QOpenGLBuffer _ibo{QOpenGLBuffer::IndexBuffer};
     GLsizei _size{0}; // number of indices
     GLenum _primitive{GL_TRIANGLES};
+    std::shared_ptr< QOpenGLTexture > _texture;
     bool _initialised{false};
 };
 
@@ -97,6 +102,8 @@ protected:
     int color_location{-1};
     int lit_location{-1};
     int override_color_location{-1};
+    int textured_location{-1};
+    int sampler_location{-1};
     QMatrix4x4 model_transform;
 
     // gl context should be current, i.e. set by caller (i.e. widget)
