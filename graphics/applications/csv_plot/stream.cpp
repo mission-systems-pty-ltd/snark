@@ -141,7 +141,7 @@ void stream::read_()
         if( !p ) { break; }
         if( passed_ ) { passed_->write(); }
         record q = *p;
-        if( !has_x_ ) { q.series[0].x = config.block_by_size ? count_ % config.size : count_; } // todo! fix optional reuse of x in all series!
+        if( !has_x_ ) { double x = config.block_by_size ? count_ % config.size : count_; for( auto& s: q.series ) { if( !s.x ) { s.x = x; } } } // record number as x for series without x
         if( config.block_by_size ) { q.block = count_ / config.size; }
         ++count_;
         comma::synchronized< records_t >::scoped_transaction( records )->push_back( q );

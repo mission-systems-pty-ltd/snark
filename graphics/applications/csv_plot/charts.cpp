@@ -5,10 +5,7 @@
 namespace snark { namespace graphics { namespace plotting {
 
 chart::config_t::config_t( const std::string& name, const std::string& t )
-    : animate( true )
-    , legend( false )
-    , name( name )
-    , scroll( false )
+    : name( name )
     , title( t.empty() ? name : t )
 {
 }

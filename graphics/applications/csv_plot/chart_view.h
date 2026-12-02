@@ -7,6 +7,7 @@
 #include <QWheelEvent>
 #include <QMouseEvent>
 #include <QPoint>
+#include <QGraphicsRectItem>
 #include <QtCharts/QChartView>
 #include <QtWidgets/QRubberBand>
 
@@ -35,6 +36,10 @@ private:
     QPoint last_mouse_pos_;
     float zoom_factor_ = 0.8;
     QRectF rubber_band_box_;
+    QGraphicsRectItem* rubber_band_item_{nullptr}; // dashed box shown while dragging to zoom
+    bool was_zooming_{false};
+    void show_rubber_band_( const QPointF& corner );
+    bool hide_rubber_band_( const QPointF& corner ); // return true, if the box is large enough to zoom into
     QRectF inverse_rubber_band_box();
     void rectangle_zoom( int scroll_angle, QRectF plot_area, QPoint& local_mouse_pos );
     void basic_zoom( int scroll_angle );

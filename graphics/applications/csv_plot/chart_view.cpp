@@ -1,6 +1,8 @@
 // Copyright (c) 2021 Vsevolod Vlaskine
 
 #include "chart_view.h"
+#include <QGraphicsScene>
+#include <QPen>
 #include <QPointF>
 #include <QRectF>
 
@@ -30,16 +32,18 @@ void chart_view::mousePressEvent( QMouseEvent* event )
     switch ( event->button() )
     {
     case Qt::LeftButton:
-        chart_->zooming( true );
         if ( mouse_click_state_ != mouse_state::NONE ) { break; }
+        was_zooming_ = chart_->zooming();
+        chart_->zooming( true );
         mouse_click_state_ = mouse_state::LEFT;
-        rubber_band_box_.setTopLeft( event->localPos() );
+        show_rubber_band_( event->localPos() );
         break;
     case Qt::RightButton:
-        chart_->zooming( true );
         if ( mouse_click_state_ != mouse_state::NONE ) { break; }
+        was_zooming_ = chart_->zooming();
+        chart_->zooming( true );
         mouse_click_state_ = mouse_state::RIGHT;
-        rubber_band_box_.setTopLeft( event->localPos() );
+        show_rubber_band_( event->localPos() );
         break;
     case Qt::MiddleButton:
         chart_->zooming( true );
@@ -63,6 +67,10 @@ void chart_view::mouseMoveEvent( QMouseEvent* event )
         chart()->scroll( dx, dy );
         last_mouse_pos_ = event->pos();
     }
+    else if( ( mouse_click_state_ == mouse_state::LEFT || mouse_click_state_ == mouse_state::RIGHT ) && rubber_band_item_ )
+    {
+        rubber_band_item_->setRect( QRectF( mapToScene( rubber_band_box_.topLeft().toPoint() ), mapToScene( event->pos() ) ).normalized() );
+    }
     QChartView::mouseMoveEvent( event );
 }
 void chart_view::mouseReleaseEvent( QMouseEvent* event )
@@ -73,16 +81,14 @@ void chart_view::mouseReleaseEvent( QMouseEvent* event )
         if ( mouse_click_state_ == mouse_state::LEFT )
         {
             mouse_click_state_ = mouse_state::NONE;
-            rubber_band_box_.setBottomRight( event->localPos() );
-            chart()->zoomIn( rubber_band_box_ );
+            if( hide_rubber_band_( event->localPos() ) ) { chart()->zoomIn( rubber_band_box_ ); }
         }
         break;
     case Qt::RightButton:
         if ( mouse_click_state_ == mouse_state::RIGHT )
         {
             mouse_click_state_ = mouse_state::NONE; 
-            rubber_band_box_.setBottomRight( event->localPos() );
-            chart()->zoomIn( inverse_rubber_band_box() );
+            if( hide_rubber_band_( event->localPos() ) ) { chart()->zoomIn( inverse_rubber_band_box() ); }
         }
         break;
     case Qt::MiddleButton:
@@ -93,6 +99,32 @@ void chart_view::mouseReleaseEvent( QMouseEvent* event )
         break;
     }
     QChartView::mouseReleaseEvent( event );
+}
+
+void chart_view::show_rubber_band_( const QPointF& corner )
+{
+    rubber_band_box_ = QRectF( corner, corner );
+    if( !scene() ) { return; }
+    if( !rubber_band_item_ )
+    {
+        rubber_band_item_ = scene()->addRect( QRectF() );
+        rubber_band_item_->setZValue( 1e6 ); // on top of everything
+        rubber_band_item_->setBrush( Qt::NoBrush );
+    }
+    QPen pen( chart()->titleBrush().color(), 1, Qt::DashLine ); // title colour, so that the box is visible with any theme
+    pen.setCosmetic( true );
+    rubber_band_item_->setPen( pen );
+    rubber_band_item_->setRect( QRectF( mapToScene( corner.toPoint() ), QSizeF() ) );
+    rubber_band_item_->show();
+}
+
+bool chart_view::hide_rubber_band_( const QPointF& corner )
+{
+    if( rubber_band_item_ ) { rubber_band_item_->hide(); }
+    rubber_band_box_ = QRectF( rubber_band_box_.topLeft(), corner ).normalized();
+    if( rubber_band_box_.width() >= 3 && rubber_band_box_.height() >= 3 ) { return true; }
+    chart_->zooming( was_zooming_ ); // just a click or a tiny box: do not zoom
+    return false;
 }
 
 QRectF chart_view::inverse_rubber_band_box()

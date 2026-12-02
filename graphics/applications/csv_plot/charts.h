@@ -55,13 +55,13 @@ class chart: public QChart
         
         struct config_t
         {
-            bool animate;
+            bool animate{true};
             plotting::chart::axes::config axes;
-            bool legend;
+            bool legend{false};
             point max; // todo? is it xychart-specific?
             point min; // todo? is it xychart-specific?
             std::string name;
-            bool scroll; // todo? a better name?
+            bool scroll{false}; // todo? a better name?
             std::string title;
             std::string theme;
             std::string type{"cartesian"};
@@ -80,6 +80,7 @@ class chart: public QChart
         virtual void push_back( plotting::series::xy* r ) = 0;
         virtual void update() = 0;
         void zooming( bool is_zooming ) { _zooming = is_zooming; }
+        bool zooming() const { return _zooming; }
         const std::vector< plotting::series::xy* >& series() const { return _series; }
         const config_t& config() const { return _config; }
         

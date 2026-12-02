@@ -39,9 +39,9 @@ template <> struct traits< snark::graphics::plotting::record >
         v.apply( "block", t.block );
         for( unsigned int i = 1; i < t.series.size(); ++i ) // todo: lots of copying, watch performance; hacky for traits in libraries, but ok for applications where traits have limited use
         {
-            if( !t.series[i].x ) { t.series[i].x = *t.series[0].x; }
-            if( !t.series[i].y ) { t.series[i].y = *t.series[0].y; }
-            if( !t.series[i].z ) { t.series[i].z = *t.series[0].z; }
+            if( !t.series[i].x ) { t.series[i].x = t.series[0].x; } // copy optional as is: series[0] may not have the field either, e.g. z, or x, if x is record number
+            if( !t.series[i].y ) { t.series[i].y = t.series[0].y; }
+            if( !t.series[i].z ) { t.series[i].z = t.series[0].z; }
         }
     }
     template< typename K, typename V > static void visit( const K& k, const snark::graphics::plotting::record& t, V& v )
