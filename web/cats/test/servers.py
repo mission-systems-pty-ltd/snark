@@ -2,7 +2,14 @@
 
 import functools, http.server, json, pathlib, re, shutil, tempfile, threading, time, urllib.parse
 
-class server( http.server.ThreadingHTTPServer ):
+try:
+    ThreadingHTTPServer = http.server.ThreadingHTTPServer
+except AttributeError:
+    import socketserver
+    class ThreadingHTTPServer( socketserver.ThreadingMixIn, http.server.HTTPServer ):
+        daemon_threads = True
+
+class server( ThreadingHTTPServer ):
     daemon_threads = True
     request_queue_size = 128
     def __init__( self, handler ):
