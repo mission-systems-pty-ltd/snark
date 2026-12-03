@@ -38,7 +38,7 @@ class main_window: public QMainWindow
     public slots:
         void update();
         void print_window_geometry() const;
-        void screenshot() const;
+        void screenshot();
         
     private:
         const QApplication& _application;
@@ -55,7 +55,7 @@ class main_window: public QMainWindow
         QShortcut _screenshot;
 
         void closeEvent( QCloseEvent* event );
-        void _save_screenshot( const std::string& filename = "" ) const;
+        void _save_screenshot( const std::string& filename = "" );
 };
 
 } } } // namespace snark { namespace graphics { namespace plotting {

@@ -140,7 +140,7 @@ void main_window::print_window_geometry() const
     std::cerr << g.left() << "," << g.top() << "," << g.width() << "," << g.height() << std::endl;
 }
 
-void main_window::_save_screenshot( const std::string& filename ) const
+void main_window::_save_screenshot( const std::string& filename )
 {
     std::string name{filename}, format{"png"};
     if( filename.empty() )
@@ -152,11 +152,11 @@ void main_window::_save_screenshot( const std::string& filename ) const
     {
         format = comma::split( filename, '.' ).back();
     }
-    _application.primaryScreen()->grabWindow( winId() ).save( &name[0], &format[0] );
-    std::cerr << "csv-plot: screenshot saved to " << name << std::endl;
+    if( grab().save( &name[0], &format[0] ) ) { std::cerr << "csv-plot: screenshot saved to " << name << std::endl; } // grab() renders the widget itself; QScreen::grabWindow() gives black images on wayland
+    else { std::cerr << "csv-plot: failed to save screenshot to " << name << std::endl; }
 }
 
-void main_window::screenshot() const { _save_screenshot(); }
+void main_window::screenshot() { _save_screenshot(); }
 
 void main_window::start()
 {
