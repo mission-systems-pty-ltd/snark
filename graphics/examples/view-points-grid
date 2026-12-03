@@ -3,22 +3,22 @@
 # view-points grids for situational awareness: shape=grid on a stream and --grid convenience option
 # x,y,z in north-east-down frame, i.e. x forward, y right, z down; vertical axes point up, i.e. towards negative z
 
-# drone flying circles at 3m height with a slight bank: t,x,y,z,roll,pitch,yaw
-function drone-poses()
+# aircraft flying circles at 3m height with a slight bank: t,x,y,z,roll,pitch,yaw
+function aircraft-poses()
 {
     local n=200 laps=20 radius=6
     csv-paste line-number value=0,0,-3,0.3,0,0 --head $(( n * laps )) \
         | csv-eval --fields t,x,y,z,roll,pitch,yaw "x=$radius*cos(2*pi*t/$n);y=$radius*sin(2*pi*t/$n);yaw=2*pi*t/$n+pi/2" --flush
 }
 
-function timed-drone-poses() { drone-poses | csv-time --from seconds | csv-play --speed 20 --quiet; }
+function timed-aircraft-poses() { aircraft-poses | csv-time --from seconds | csv-play --speed 20 --quiet; }
 
-# drone path, one lap
-function drone-path() { drone-poses | head -n 200 | cut -d, -f2-4; }
+# aircraft path, one lap
+function aircraft-path() { aircraft-poses | head -n 200 | cut -d, -f2-4; }
 
 function view()
 {
-    timed-drone-poses \
+    timed-aircraft-poses \
         | view-points --window-geometry=0,0,1800,1200 \
                       --camera-position=-22,-10,-12,0,-0.43,0.43 \
                       --scene-radius=15 \
@@ -26,11 +26,11 @@ function view()
                       --grid="pose=10,0,0,0,1.5707963,0;extents=0,-10,0,6,10,0;no-axis;weight=2;colour=80,80,80;title=wall: --grid, pitched" \
                       --grid="pose=-6,6,-2,0,0,0.785;extents=6,6,0;resolution=0.5;no-axis;weight=2;colour=yellow;title=platform: --grid, raised, yawed, finer" \
                       <( echo -5,-6,-1,0.3,0,0; echo 4,-7,-1,0,-0.3,0.5 )";shape=grid;size=2;extents=3,3,0;no-axis;weight=2;colour=cyan;title=ramps: grid stream, 2 records" \
-                      <( drone-path )";fields=x,y,z;colour=green;point-size=5;title=drone path" \
-                      "-;shape=grid;fields=t,x,y,z,roll,pitch,yaw;extents=4,4,2;colour=magenta;weight=2;title=drone frame: grid on stdin, moving"
+                      <( aircraft-path )";fields=x,y,z;colour=green;point-size=5;title=aircraft path" \
+                      "-;shape=grid;fields=t,x,y,z,roll,pitch,yaw;extents=4,4,2;colour=magenta;weight=2;title=aircraft frame: grid on stdin, moving"
 }
 
 what="$1"
-[[ -n "$what" ]] || { echo "usage: $0 view; for implementation details, try: $0 drone-poses|drone-path|view" >&2; exit 1; }
-type -p "$what" || { echo "$0: expected drone-poses|timed-drone-poses|drone-path|view; got: '$what'" >&2; exit 1; }
+[[ -n "$what" ]] || { echo "usage: $0 view; for implementation details, try: $0 aircraft-poses|aircraft-path|view" >&2; exit 1; }
+type -p "$what" || { echo "$0: expected aircraft-poses|timed-aircraft-poses|aircraft-path|view; got: '$what'" >&2; exit 1; }
 "$what"

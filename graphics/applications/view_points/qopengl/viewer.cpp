@@ -81,6 +81,7 @@ static void _print_keys_help()
     std::cerr << "             'alt-v'        : discard the oldest camera config" << std::endl;
     std::cerr << "             'shift-alt-v'  : discard the current camera config" << std::endl;
     std::cerr << "             'ctrl-v'       : output camera config to stdout" << std::endl;
+    std::cerr << "             'shift-ctrl-v' : output camera position to stdout as x,y,z,roll,pitch,yaw" << std::endl;
 }
 
 viewer::viewer( controller_base* handler
@@ -294,6 +295,11 @@ void viewer::keyPressEvent( QKeyEvent *event )
                     if( !stdout_allowed ) { std::cerr << "view-points: on ctrl+v: ignored since stdout is used by another stream; outputting to stderr instead:" << std::endl; }
                     comma::write_json( _camera, stdout_allowed ? std::cout : std::cerr, false, true ) << std::endl;
                     break;
+                case Qt::ControlModifier | Qt::ShiftModifier:
+                    if( !m_offset ) { std::cerr << "view-points: on ctrl+shift+v: no data yet, thus camera position is not defined yet" << std::endl; break; }
+                    if( !stdout_allowed ) { std::cerr << "view-points: on ctrl+shift+v: stdout is used by another stream; outputting to stderr instead:" << std::endl; }
+                    write_camera_position_( stdout_allowed ? std::cout : std::cerr );
+                    break;
                 case Qt::AltModifier:
                     if( !_camera_bookmarks.empty() )
                     {
@@ -463,8 +469,11 @@ void viewer::write_camera_config( std::ostream& os, bool on_change, bool pretty 
 void viewer::write_camera_position_( std::ostream& os, bool on_change )
 {
     if( !m_offset ) { return; } // no data yet, thus camera position is not defined yet
-    if( on_change && previous_camera_ && _camera.camera == previous_camera_->camera && _camera.world == previous_camera_->world ) { return; }
-    previous_camera_ = _camera;
+    if( on_change )
+    {
+        if( previous_camera_ && _camera.camera == previous_camera_->camera && _camera.world == previous_camera_->world ) { return; }
+        previous_camera_ = _camera;
+    }
     const auto& pose = _camera.get_pose();
     const Eigen::Vector3d position = pose.first + *m_offset;
     const Eigen::Vector3d& orientation = pose.second;

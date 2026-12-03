@@ -6,7 +6,7 @@
 # usage: snark-points-examples-delaunay [view [<view-points options>]]; for implementation details, try:
 #     snark-points-examples-delaunay seeds|frames|timed-frames|mesh
 
-n=400       # number of points
+n=1000      # number of points
 fps=25      # frames per second
 seed=1
 
