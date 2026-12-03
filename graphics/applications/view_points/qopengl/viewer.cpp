@@ -400,6 +400,28 @@ void viewer::set_camera_position( const Eigen::Vector3d& position, const Eigen::
 //     _camera.set_orientation( orientation.x(), orientation.y(), orientation.z(), true );
 // }
 
+// poses as position and roll,pitch,yaw in the world frame, i.e. as in --camera-position; stored as camera
+// configurations, the same way as multiple configurations from --camera-config, iterated through with ctrl-r
+void viewer::set_camera_positions( const std::vector< std::pair< Eigen::Vector3d, Eigen::Vector3d > >& poses )
+{
+    COMMA_ASSERT_BRIEF( !poses.empty(), "view-points: expected at least one camera position, got none" );
+    QVector3D c = _scene_center ? *_scene_center : _camera.center; // all poses rotate around the same centre to keep transitions smooth
+    if( scene_center_fixed ) { const Eigen::Vector3d p = _fixed_scene_center - *m_offset; c = QVector3D( p.x(), p.y(), p.z() ); }
+    _camera_bookmarks.clear();
+    for( const auto& pose: poses )
+    {
+        auto camera = _camera;
+        camera.set_center( c );
+        camera.set_pose( pose.first - *m_offset, pose.second ); // the view does not depend on the centre, the centre is only the pivot for rotations
+        camera.update_projection( size() );
+        _camera_bookmarks.push_back( camera );
+    }
+    _camera_bookmarks_index = 0;
+    _camera = _camera_bookmarks.front();
+    std::cerr << "view-points: set " << _camera_bookmarks.size() << " camera position(s)" << std::endl;
+    _print_keys_help();
+}
+
 void viewer::load_camera_config( const std::string& filename )
 {
     std::ifstream ifs( filename );

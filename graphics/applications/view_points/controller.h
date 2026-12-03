@@ -72,6 +72,7 @@ public:
     void read();
     void update_view();
     void load_camera_config( const std::string& filename );
+    void set_camera_positions( const std::vector< std::pair< Eigen::Vector3d, Eigen::Vector3d > >& poses ); // set before reading starts
     void write_camera_config( std::ostream& os );
 
 private:
@@ -79,6 +80,7 @@ private:
     boost::scoped_ptr< CameraReader > _camera_reader;
     boost::optional< Eigen::Vector3d > m_cameraposition;
     boost::optional< Eigen::Vector3d > m_cameraorientation;
+    std::vector< std::pair< Eigen::Vector3d, Eigen::Vector3d > > _camera_positions; // quick and dirty; applied once scene offset is known, then cleared
     bool _initial_camera_position_from_scene_extents{true};
     bool _initial_camera_position_set{false};
     //add camera_position_output

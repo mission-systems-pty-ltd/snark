@@ -149,6 +149,13 @@ void controller::read()
         }
         _camera_config_ready_to_load = true; // todo: vodoo; redesign camera management
     }
+    else if( !_camera_positions.empty() )
+    {
+        _update_view(); // to use scene centre as the centre of rotation, if known
+        viewer->set_camera_positions( _camera_positions );
+        _camera_positions.clear();
+        update_view_required = true;
+    }
     else if( !_camera_reader && m_cameraposition )
     {
         viewer->set_camera_position( *m_cameraposition, *m_cameraorientation );
@@ -197,6 +204,12 @@ void controller::update_view()
 }
 
 void controller::load_camera_config( const std::string& filename ) { viewer->load_camera_config( filename ); }
+
+void controller::set_camera_positions( const std::vector< std::pair< Eigen::Vector3d, Eigen::Vector3d > >& poses )
+{
+    _camera_positions = poses;
+    _initial_camera_position_from_scene_extents = _initial_camera_position_from_scene_extents && poses.empty();
+}
 
 void controller::write_camera_config( std::ostream& os ) { viewer->write_camera_config( os ); }
 

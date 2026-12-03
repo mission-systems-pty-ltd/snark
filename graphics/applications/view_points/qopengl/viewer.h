@@ -110,6 +110,7 @@ public:
     void look_at_center();
     void load_camera_config( const std::string& file_name );
     void set_camera_position( const Eigen::Vector3d& position, const Eigen::Vector3d& orientation );
+    void set_camera_positions( const std::vector< std::pair< Eigen::Vector3d, Eigen::Vector3d > >& poses );
     void update_view( const QVector3D& min, const QVector3D& max );
     void write_camera_config( std::ostream& os, bool on_change = false, bool pretty = true );
     void finalise();

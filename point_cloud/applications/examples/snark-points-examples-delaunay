@@ -4,7 +4,10 @@
 # points-mesh triangulate re-triangulates each block, view-points shows the latest block only
 # north-east-down frame as in view-points: x,y on the ground, z pointing down, i.e. height is -z
 # usage: snark-points-examples-delaunay [view [<view-points options>]]; for implementation details, try:
-#     snark-points-examples-delaunay seeds|frames|timed-frames|mesh
+#     snark-points-examples-delaunay seeds|frames|timed-frames|mesh|camera-positions
+# in view-points: press ctrl-r and shift-ctrl-r to fly between camera positions while the mesh animates,
+#                 r to return to the current one; press shift-ctrl-v to print the current camera position,
+#                 e.g. to add it to camera-positions below
 
 n=1000      # number of points
 fps=25      # frames per second
@@ -14,10 +17,8 @@ function say() { echo "$0: $1" >&2; }
 
 function die() { say "$@"; exit 1; }
 
-# random point seeds: u,v,phase, all in [0,1)
 function seeds() { csv-random make --type 3d --range 0,1 --seed $seed | head -n $n; }
 
-# frames: t,block,x,y,z,height, n points per block, endless
 function frames()
 {
     local s=$( seeds )
@@ -28,30 +29,33 @@ function frames()
         | csv-shuffle --fields block,u,v,phase,t,x,y,height,z --output t,block,x,y,z,height
 }
 
-# frames paced in real time
 function timed-frames() { frames | csv-time --from seconds --fields t | csv-play --quiet; }
 
-# triangles: three t,block,x,y,z,height records per line, one block per frame
 function mesh() { timed-frames | points-mesh triangulate --fields t,block,x,y; }
+
+function camera-positions()
+{
+    echo -30,-14,-16,0,-0.45,0.44      # south-west, from above
+    echo 30,14,-16,0,-0.45,-2.70       # north-east, from above
+    echo 0,-32,-5,0,-0.15,1.5708       # west, low over the ground
+    echo 0,-4,-36,0,-1.45,1.5708       # nearly top-down
+}
 
 # filled triangles coloured by height of their first corner, with triangle edges on top
 function view()
 {
     local fields=",block,corners[0],scalar,,,corners[1],,,,corners[2],"
-    local edges=",block,corners[0],,,,corners[1],,,,corners[2],"
-    local dir=$( mktemp -d )
-    trap "rm -rf $dir" EXIT
-    mkfifo $dir/edges
+    echo "$0: press ctrl-r to rotate the scene to predefined camera positions" >&2
+    echo "$0: adjust the scene (e.g. zoom out), press v, then keep pressing ctrl-r" >&2
+    echo "$0: observing that now the camera position you selected is part of the" >&2
+    echo "$0: sequence" >&2
     mesh \
-        | tee $dir/edges \
-        | view-points "-;shape=triangle;fields=$fields;colour=-4:2,magma;fill;title=delaunay mesh" \
-                      "$dir/edges;shape=triangle;fields=$edges;colour=black;title=edges" \
-                      --camera-position=-30,-14,-16,0,-0.45,0.44 \
+        | view-points "-;shape=triangle;fields=$fields;colour=-4:2,magma;title=delaunay mesh" \
+                      --camera-positions=<( camera-positions ) \
                       --scene-center=0,0,0 \
                       --scene-radius=15 \
                       --window-geometry=0,0,1800,1200 \
                       --hide-file-panel
-                      "$@"
 }
 
 what="${1:-view}"

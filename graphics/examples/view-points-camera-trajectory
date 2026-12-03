@@ -49,7 +49,8 @@ function timed-camera-poses() # t,x,y,z,roll,pitch,yaw
 
 view-points --no-stdin \
             --scene-center 0.5,0.5,0.5 \
+            --hide-file-panel \
+            --window-geometry 0,0,1800,1200 \
             --camera-position <( timed-camera-poses )";fields=t,x,y,z,roll,pitch,yaw" \
             <( cube-vertices )";fields=x,y,z,id,label;weight=10;size=8;title=vertices" \
-            <( cube-edges )";shape=line;fields=first,second;color=grey;size=12;title=edges" \
-            "$@"
+            <( cube-edges )";shape=line;fields=first,second;color=grey;size=12;title=edges"

@@ -57,6 +57,7 @@ static void bash_completion( unsigned const ac, char const * const * av )
         " --fov"
         " --camera-config"
         " --camera-position"
+        " --camera-positions"
         " --camera-transitions-duration"
         " --camera-transitions-size"
         " --orthographic"
@@ -276,11 +277,20 @@ usage: view-points [<options>] [<filenames>]"
         "\n                  transitions/size=[<n>]; default: 25 transitions per second"
         "\n                  transitions/enabled|transition/diabled; default=enabled; enable smooth camera transitions"
         "\n        --camera-config=<filename>: camera config in json; to see an example, run --output-camera-config"
+        "\n        --camera-positions=<filename>[;<csv options>]: a list of camera positions to iterate through with"
+        "\n              r, ctrl-r and shift-ctrl-r, in the same way as multiple configurations in --camera-config;"
+        "\n              the view starts at the first position; the whole file is read on startup"
+        "\n              <filename>: csv file, one position per line, e.g. as output by shift-ctrl-v"
+        "\n                          or --output-camera-position; default fields: x,y,z,roll,pitch,yaw"
+        "\n              not to be confused with --camera-position, which sets a single camera position"
+        "\n              or follows a stream of positions; mutually exclusive with --camera-position and --camera-config"
+        "\n              example: view-points points.csv --camera-positions <( echo -30,-14,-16,0,-0.45,0.44; echo 30,14,-16,0,-0.45,-2.7 )"
         qt55_unsupported_marker_start
         "\n        --camera-position=<options>: todo: fix: broken for qt5.5 and higher"
         "\n              <options>: <position>|<stream>"
         "\n              <position>: <x>,<y>,<z>,<roll>,<pitch>,<yaw>"
         "\n              <stream>: position csv stream with options; default fields: x,y,z,roll,pitch,yaw"
+        "\n              not to be confused with --camera-positions: list of positions to iterate through"
         qt55_unsupported_marker_end
         "\n        --camera-transitions-duration=<seconds>;default=0.5; camera transition options for"
         "\n                                                            predefined camera positions"
@@ -926,6 +936,24 @@ int main( int argc, char** argv )
         snark::graphics::view::qopengl::viewer::camera::options camera_options( options.exists( "--orthographic,--ortho" ), options.value< double >( "--fov", 45.0 ), options.exists( "--z-is-up" ), options.value( "--camera-transitions-duration", 0.5 ), options.value( "--camera-transitions-size", 0 ) );
         if( options.exists( "--camera" ) ) { camera_options = comma::name_value::parser( ';', '=' ).get( options.value< std::string >( "--camera" ), camera_options ); }
         bool camera_position_from_stdin = false;
+        options.assert_mutually_exclusive( "--camera-positions", "--camera-position,--camera-config" );
+        std::vector< std::pair< Eigen::Vector3d, Eigen::Vector3d > > camera_positions;
+        if( options.exists( "--camera-positions" ) )
+        {
+            auto csv = comma::name_value::parser( "filename", ';', '=', false ).get< comma::csv::options >( options.value< std::string >( "--camera-positions" ) );
+            csv.full_xpath = false;
+            if( csv.fields.empty() ) { csv.fields = "x,y,z,roll,pitch,yaw"; }
+            comma::io::istream is( csv.filename, csv.binary() ? comma::io::mode::binary : comma::io::mode::ascii );
+            comma::csv::input_stream< snark::graphics::view::point_with_orientation > istream( *is, csv );
+            while( istream.ready() || is->good() )
+            {
+                const auto* p = istream.read();
+                if( !p ) { break; }
+                camera_positions.emplace_back( p->point, p->orientation );
+            }
+            COMMA_ASSERT_BRIEF( !camera_positions.empty(), "--camera-positions: no camera positions found in '" << csv.filename << "'" );
+            camera_position_from_stdin = csv.filename == "-";
+        }
         QApplication application( argc, argv );
         if( options.exists( "--camera-position" ) )
         {
@@ -954,7 +982,7 @@ int main( int argc, char** argv )
         auto scene_radius = options.optional< double >( "--scene-radius,--radius" ); // todo: do something with the magic default
         boost::optional< Eigen::Vector3d > scene_center;
         if( options.exists( "--scene-center,--center") ) { scene_center = comma::csv::ascii< Eigen::Vector3d >( "x,y,z", ',').get( options.value< std::string >( "--scene-center,--center" ) ); }
-        if( options.exists( "--click-mode,--output-camera-position" ) ) { COMMA_THROW( comma::exception, "--click-mode,--output-camera-position not supported for Qt3D version 1" ); }
+        if( options.exists( "--click-mode,--output-camera-position,--camera-positions" ) ) { COMMA_THROW( comma::exception, "--click-mode,--output-camera-position,--camera-positions not supported for Qt3D version 1" ); }
         std::shared_ptr< snark::graphics::view::Viewer > controller( new snark::graphics::view::Viewer( background_color
                                                                                                       , camera_options
                                                                                                       , options.exists( "--exit-on-end-of-input" )
@@ -983,7 +1011,8 @@ int main( int argc, char** argv )
                                                                                                               , snark::graphics::view::click_mode( options.value< std::string >( "--click-mode", "none" ) )
                                                                                                               , options.value< std::string >( "--grab-frames,--grab", "" )
                                                                                                               , options.value< std::string >( "--on-exit", "" ) ) ); // todo? construct grab from grab options here?
-        controller->viewer->scene_radius_fixed = options.exists( "--scene-radius,--radius,--camera-position" ); // todo! --camera-position: hyper-quick and dirty for now; fix scene radius update properly
+        controller->viewer->scene_radius_fixed = options.exists( "--scene-radius,--radius,--camera-position,--camera-positions" ); // todo! --camera-position: hyper-quick and dirty for now; fix scene radius update properly
+        controller->set_camera_positions( camera_positions );
         controller->viewer->scene_center_fixed = options.exists( "--scene-center,--center" );
         #endif
         bool stdin_explicitly_defined = false;
